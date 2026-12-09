@@ -1,0 +1,5 @@
+admin|admin123|Admin|1|Kavita Deshpande
+dr.ananya|doc123|Doctor|101|Dr. Ananya Kulkarni
+dr.rajesh|doc123|Doctor|102|Dr. Rajesh Deshmukh
+nurse.meera|nurse123|Nurse|201|Meera Nair
+aarav|pat123|Patient|1001|Aarav Sharma
