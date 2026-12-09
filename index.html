@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sageleaf Clinic - Hospital Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="header">
+    <h1>Sageleaf Clinic</h1>
+    <p>Herbal Healthcare Management System</p>
+    <div class="nav" id="main-nav" style="display: none;">
+      <a href="#patients">Patients</a>
+      <a href="#doctors">Doctors</a>
+      <a href="#appointments">Appointments</a>
+      <a href="#billing">Billing</a>
+      <span id="logged-in-badge" class="user-badge"></span>
+      <button type="button" class="nav-btn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Login & Registration View -->
+    <div class="section" id="auth-section">
+      <h2>Role-Based Access</h2>
+      <p class="note">Click a role below to select it, then log in or register a new account.</p>
+
+      <table class="role-table">
+        <tr>
+          <td class="role-box active-role" id="card-Admin" onclick="selectRole('Admin')">
+            <strong>Admin</strong><br>
+            <span>Full system management</span>
+          </td>
+          <td class="role-box" id="card-Doctor" onclick="selectRole('Doctor')">
+            <strong>Doctor</strong><br>
+            <span>Appointments and medical records</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="role-box" id="card-Nurse" onclick="selectRole('Nurse')">
+            <strong>Nurse</strong><br>
+            <span>Patient visits and observations</span>
+          </td>
+          <td class="role-box" id="card-Patient" onclick="selectRole('Patient')">
+            <strong>Patient</strong><br>
+            <span>Appointments, reports and bills</span>
+          </td>
+        </tr>
+      </table>
+
+      <div class="tab-row">
+        <button type="button" id="tab-login" class="tab-btn active-tab" onclick="showAuthTab('login')">Login</button>
+        <button type="button" id="tab-register" class="tab-btn" onclick="showAuthTab('register')">Register New Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="simple-form" id="login-form" onsubmit="handleLogin(event)">
+        <p class="hint" id="demo-hint">Demo Admin login: <strong>admin</strong> / <strong>admin123</strong></p>
+
+        <label for="login-role">Role:</label>
+        <select id="login-role" onchange="selectRole(this.value)">
+          <option value="Admin">Admin</option>
+          <option value="Doctor">Doctor</option>
+          <option value="Nurse">Nurse</option>
+          <option value="Patient">Patient</option>
+        </select>
+
+        <label for="login-username">Username:</label>
+        <input type="text" id="login-username" value="admin" required>
+
+        <label for="login-password">Password:</label>
+        <input type="password" id="login-password" value="admin123" required>
+
+        <div id="login-msg" class="msg-box"></div>
+        <button type="submit">Login</button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="simple-form" id="register-form" style="display: none;" onsubmit="handleRegister(event)">
+        <label for="reg-role">Register As:</label>
+        <select id="reg-role">
+          <option value="Patient">Patient</option>
+          <option value="Doctor">Doctor</option>
+          <option value="Nurse">Nurse</option>
+          <option value="Admin">Admin</option>
+        </select>
+
+        <label for="reg-name">Full Name:</label>
+        <input type="text" id="reg-name" placeholder="Anjali Kulkarni" required>
+
+        <label for="reg-username">Choose Username:</label>
+        <input type="text" id="reg-username" placeholder="anjali" required>
+
+        <label for="reg-password">Choose Password:</label>
+        <input type="password" id="reg-password" placeholder="Min 4 characters" required>
+
+        <label for="reg-age">Age:</label>
+        <input type="number" id="reg-age" value="28" min="1" max="120" required>
+
+        <label for="reg-gender">Gender:</label>
+        <select id="reg-gender">
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label for="reg-phone">Mobile Number:</label>
+        <input type="tel" id="reg-phone" placeholder="+91 9876543210" maxlength="14" pattern="\+91 ?[0-9]{10}" title="Enter +91 followed by exact 10 digits (e.g. +91 9876543210)" required>
+
+        <div id="register-msg" class="msg-box"></div>
+        <button type="submit">Register &amp; Login</button>
+      </form>
+    </div>
+
+    <!-- Main Clinic Workspace (Shown After Login) -->
+    <div id="clinic-workspace" style="display: none;">
+
+      <!-- On-Screen Patient Notification -->
+      <div id="notification-banner" class="notice-box" style="display: none;"></div>
+
+      <!-- Patients Section -->
+      <div class="section" id="patients">
+        <h2>Patients</h2>
+
+        <form class="simple-form" id="add-patient-form" onsubmit="handleAddPatient(event)">
+          <label for="pname">Patient Name:</label>
+          <input type="text" id="pname" placeholder="Kabir Verma" required>
+
+          <label for="page">Age:</label>
+          <input type="number" id="page" value="30" min="1" max="120" required>
+
+          <label for="pgender">Gender:</label>
+          <select id="pgender">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="pphone">Mobile Number:</label>
+          <input type="tel" id="pphone" placeholder="+91 9876543210" maxlength="14" pattern="\+91 ?[0-9]{10}" title="Enter +91 followed by exact 10 digits (e.g. +91 9876543210)" required>
+
+          <div id="patient-msg" class="msg-box"></div>
+          <button type="submit">Add Patient</button>
+        </form>
+
+        <h3>Search Patient by ID</h3>
+        <div class="search-row">
+          <input type="number" id="search-patient-id" placeholder="Enter Patient ID (e.g. 1001)">
+          <button type="button" onclick="searchPatient()">Search</button>
+          <button type="button" class="btn-light" onclick="clearSearch()">Show All</button>
+        </div>
+        <div id="search-result" class="msg-box"></div>
+
+        <h3>Registered Patients</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Phone</th>
+            </tr>
+          </thead>
+          <tbody id="patients-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Doctors Section -->
+      <div class="section" id="doctors">
+        <h2>Doctors &amp; Availability</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Doctor ID</th>
+              <th>Doctor Name</th>
+              <th>Specialization</th>
+              <th>Fee (Rs.)</th>
+              <th>Schedule</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="doctors-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Appointments Section -->
+      <div class="section" id="appointments">
+        <h2>Appointments &amp; Rescheduling</h2>
+
+        <form class="simple-form" onsubmit="handleBookAppointment(event)">
+          <label for="apid">Patient ID:</label>
+          <input type="number" id="apid" value="1001" required>
+
+          <label for="adid">Doctor ID:</label>
+          <input type="number" id="adid" value="101" required>
+
+          <label for="adate">Date (DD/MM/YYYY):</label>
+          <input type="text" id="adate" value="16/12/2026" required>
+
+          <label for="atime">Time (HH:MM):</label>
+          <input type="text" id="atime" value="10:30" required>
+
+          <div id="appt-msg" class="msg-box"></div>
+          <button type="submit">Book Appointment</button>
+        </form>
+
+        <!-- Reschedule Box -->
+        <form class="simple-form" id="reschedule-form" style="display: none; margin-top: 14px;" onsubmit="handleRescheduleSave(event)">
+          <h3>Reschedule Appointment <span id="res-appt-label"></span></h3>
+          <input type="hidden" id="res-appt-id">
+
+          <label for="res-doc-id">New Doctor ID:</label>
+          <input type="number" id="res-doc-id" required>
+
+          <label for="res-date">New Date (DD/MM/YYYY):</label>
+          <input type="text" id="res-date" required>
+
+          <label for="res-time">New Time (HH:MM):</label>
+          <input type="text" id="res-time" required>
+
+          <div id="res-msg" class="msg-box"></div>
+          <button type="submit">Save Reschedule</button>
+          <button type="button" class="btn-light" onclick="closeReschedule()">Cancel</button>
+        </form>
+
+        <h3>Booked Appointments</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Appt ID</th>
+              <th>Patient ID</th>
+              <th>Doctor ID</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointments-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Billing Section -->
+      <div class="section" id="billing">
+        <h2>Billing &amp; Payments</h2>
+
+        <form class="simple-form" id="bill-form" onsubmit="handleGenerateBill(event)">
+          <label for="bpid">Patient ID:</label>
+          <input type="number" id="bpid" value="1001" required>
+
+          <label for="bconsult">Consultation Fee (Rs.):</label>
+          <input type="number" id="bconsult" value="500" min="0" required>
+
+          <label for="bmed">Medicine Charges (Rs.):</label>
+          <input type="number" id="bmed" value="200" min="0" required>
+
+          <label for="bstatus">Payment Status:</label>
+          <select id="bstatus">
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending</option>
+          </select>
+
+          <div id="bill-msg" class="msg-box"></div>
+          <button type="submit">Generate Bill</button>
+        </form>
+
+        <h3>Billing Records</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Bill ID</th>
+              <th>Patient ID</th>
+              <th>Consultation</th>
+              <th>Medicine</th>
+              <th>Total (Rs.)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bills-tbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Sageleaf Clinic
+  </div>
+
+  <script>
+    /* Plain pipe-delimited TXT storage (no JSON) matching main.c */
+    var DEFAULTS = {
+      users: [
+        "admin|admin123|Admin|1|Kavita Deshpande",
+        "dr.ananya|doc123|Doctor|101|Dr. Ananya Kulkarni",
+        "dr.rajesh|doc123|Doctor|102|Dr. Rajesh Deshmukh",
+        "nurse.meera|nurse123|Nurse|201|Meera Nair",
+        "aarav|pat123|Patient|1001|Aarav Sharma"
+      ].join("\n"),
+      patients: [
+        "1001|Aarav Sharma|29|Male|+91 9820144512",
+        "1002|Priya Nair|34|Female|+91 9867231094",
+        "1003|Rohan Patil|46|Male|+91 9765420811"
+      ].join("\n"),
+      doctors: [
+        "101|Dr. Ananya Kulkarni|Ayurvedic General Medicine|500.00|Mon-Sat 09:00-17:00|Available",
+        "102|Dr. Rajesh Deshmukh|Internal Medicine|600.00|Mon-Sat 10:00-18:00|Available",
+        "103|Dr. Vikram Joshi|Herbal Dermatology|550.00|Mon-Fri 09:30-16:30|Available"
+      ].join("\n"),
+      appointments: [
+        "2001|1001|101|14/12/2026|10:30|Scheduled",
+        "2002|1002|101|14/12/2026|11:30|Scheduled",
+        "2003|1003|102|14/12/2026|11:00|Completed"
+      ].join("\n"),
+      bills: [
+        "4001|1003|600.00|240.00|840.00|Paid",
+        "4002|1001|500.00|180.00|680.00|Pending"
+      ].join("\n")
+    };
+
+    var DEMO_CREDS = {
+      Admin: ["admin", "admin123"],
+      Doctor: ["dr.ananya", "doc123"],
+      Nurse: ["nurse.meera", "nurse123"],
+      Patient: ["aarav", "pat123"]
+    };
+
+    var currentUser = null;
+    var activePatientFilter = null;
+    var memoryStore = {};
+
+    function getFile(name) {
+      var key = "sageleaf_" + name;
+      var data = null;
+      try {
+        data = localStorage.getItem(key);
+      } catch (err) {
+        data = memoryStore[key] !== undefined ? memoryStore[key] : null;
+      }
+      if (data === null) {
+        data = DEFAULTS[name];
+        saveFile(name, data);
+      }
+      return data;
+    }
+
+    function saveFile(name, text) {
+      var key = "sageleaf_" + name;
+      memoryStore[key] = text;
+      try {
+        localStorage.setItem(key, text);
+      } catch (err) {
+        /* Keep records in memory if browser restricts storage */
+      }
+    }
+
+    function readRows(name) {
+      var raw = getFile(name).trim();
+      if (!raw) return [];
+      var lines = raw.split("\n");
+      var rows = [];
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trim() !== "") {
+          rows.push(lines[i].split("|"));
+        }
+      }
+      return rows;
+    }
+
+    function formatValidPhone(val) {
+      var trimmed = clean(val);
+      if (!/^\+91 ?[0-9]{10}$/.test(trimmed)) return "";
+      var digits = trimmed.replace(/^\+91\s*/, "");
+      return "+91 " + digits;
+    }
+
+    function migratePatientPhones() {
+      var rows = readRows("patients");
+      var changed = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].length < 5) continue;
+        var current = rows[i][4];
+        if (!/^\+91 [0-9]{10}$/.test(current)) {
+          var digits = String(current || "").replace(/^\+?91/, "").replace(/[^0-9]/g, "");
+          if (digits.length > 10) {
+            digits = digits.slice(digits.length - 10);
+          } else if (digits.length < 10) {
+            while (digits.length < 10) {
+              digits = (digits.length === 0 ? "9" : digits) + "0";
+            }
+          }
+          rows[i][4] = "+91 " + digits;
+          changed = true;
+        }
+      }
+      if (changed) {
+        writeRows("patients", rows);
+      }
+    }
+
+    function writeRows(name, rows) {
+      var lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        if (name === "patients" && rows[i].length >= 5) {
+          var formatted = formatValidPhone(rows[i][4]);
+          if (!formatted) return false;
+          rows[i][4] = formatted;
+        }
+        lines.push(rows[i].join("|"));
+      }
+      saveFile(name, lines.join("\n"));
+      return true;
+    }
+
+    function clean(val) {
+      return String(val || "").replace(/\|/g, "/").trim();
+    }
+
+    migratePatientPhones();
+
+    function selectRole(role) {
+      var roles = ["Admin", "Doctor", "Nurse", "Patient"];
+      for (var i = 0; i < roles.length; i++) {
+        var card = document.getElementById("card-" + roles[i]);
+        if (card) {
+          card.className = roles[i] === role ? "role-box active-role" : "role-box";
+        }
+      }
+      document.getElementById("login-role").value = role;
+      document.getElementById("reg-role").value = role;
+      var pair = DEMO_CREDS[role];
+      document.getElementById("login-username").value = pair[0];
+      document.getElementById("login-password").value = pair[1];
+      document.getElementById("demo-hint").innerHTML =
+        "Demo " + role + " login: <strong>" + pair[0] + "</strong> / <strong>" + pair[1] + "</strong>";
+      document.getElementById("login-msg").textContent = "";
+    }
+
+    function showAuthTab(tab) {
+      var isLogin = tab === "login";
+      document.getElementById("login-form").style.display = isLogin ? "block" : "none";
+      document.getElementById("register-form").style.display = isLogin ? "none" : "block";
+      document.getElementById("tab-login").className = isLogin ? "tab-btn active-tab" : "tab-btn";
+      document.getElementById("tab-register").className = isLogin ? "tab-btn" : "tab-btn active-tab";
+      document.getElementById("login-msg").textContent = "";
+      document.getElementById("register-msg").textContent = "";
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      var role = document.getElementById("login-role").value;
+      var uname = clean(document.getElementById("login-username").value);
+      var pass = clean(document.getElementById("login-password").value);
+      var users = readRows("users");
+      var msg = document.getElementById("login-msg");
+
+      for (var i = 0; i < users.length; i++) {
+        if (users[i][0] === uname && users[i][1] === pass) {
+          if (users[i][2] !== role) {
+            msg.className = "msg-box msg-error";
+            msg.textContent = "This account is registered under the " + users[i][2] + " role. Please select " + users[i][2] + " above.";
+            return;
+          }
+          currentUser = {
+            username: users[i][0],
+            role: users[i][2],
+            linkedId: users[i][3],
+            fullName: users[i][4]
+          };
+          openWorkspace();
+          return;
+        }
+      }
+
+      msg.className = "msg-box msg-error";
+      msg.textContent = "Invalid username or password. Check your details or register a new account.";
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      var role = document.getElementById("reg-role").value;
+      var name = clean(document.getElementById("reg-name").value);
+      var uname = clean(document.getElementById("reg-username").value);
+      var pass = clean(document.getElementById("reg-password").value);
+      var age = clean(document.getElementById("reg-age").value);
+      var gender = document.getElementById("reg-gender").value;
+      var phone = clean(document.getElementById("reg-phone").value);
+      var msg = document.getElementById("register-msg");
+
+      if (uname.length < 3 || uname.indexOf(" ") !== -1) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = "Username must be at least 3 characters with no spaces.";
+        return;
+      }
+      if (pass.length < 4) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = "Password must be at least 4 characters.";
+        return;
+      }
+      var validPhone = formatValidPhone(phone);
+      if (!validPhone) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = "Mobile number must start with +91 followed by exact 10 digits (e.g. +91 9876543210).";
+        return;
+      }
+      phone = validPhone;
+
+      var users = readRows("users");
+      for (var i = 0; i < users.length; i++) {
+        if (users[i][0] === uname) {
+          msg.className = "msg-box msg-error";
+          msg.textContent = "Username '" + uname + "' is already taken.";
+          return;
+        }
+      }
+
+      var linkedId = "100";
+      if (role === "Patient") {
+        var patients = readRows("patients");
+        var maxPid = 1000;
+        for (var j = 0; j < patients.length; j++) {
+          var pid = parseInt(patients[j][0], 10);
+          if (pid > maxPid) maxPid = pid;
+        }
+        linkedId = String(maxPid + 1);
+        patients.push([linkedId, name, age, gender, phone]);
+        writeRows("patients", patients);
+      } else {
+        linkedId = String(300 + users.length);
+      }
+
+      users.push([uname, pass, role, linkedId, name]);
+      writeRows("users", users);
+
+      currentUser = { username: uname, role: role, linkedId: linkedId, fullName: name };
+      document.getElementById("register-form").reset();
+      openWorkspace();
+    }
+
+    function openWorkspace() {
+      document.getElementById("auth-section").style.display = "none";
+      document.getElementById("clinic-workspace").style.display = "block";
+      document.getElementById("main-nav").style.display = "block";
+      document.getElementById("logged-in-badge").textContent =
+        currentUser.fullName + " (" + currentUser.role + " · ID " + currentUser.linkedId + ")";
+
+      /* Pre-fill Patient ID when logged in as Patient */
+      if (currentUser.role === "Patient") {
+        document.getElementById("apid").value = currentUser.linkedId;
+      }
+
+      /* Role-based form visibility */
+      document.getElementById("add-patient-form").style.display =
+        currentUser.role === "Admin" ? "block" : "none";
+      document.getElementById("bill-form").style.display =
+        currentUser.role === "Admin" ? "block" : "none";
+
+      renderAllTables();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      activePatientFilter = null;
+      document.getElementById("clinic-workspace").style.display = "none";
+      document.getElementById("main-nav").style.display = "none";
+      document.getElementById("auth-section").style.display = "block";
+      document.getElementById("notification-banner").style.display = "none";
+      document.getElementById("login-msg").textContent = "";
+    }
+
+    function renderAllTables() {
+      renderPatientsTable();
+      renderDoctorsTable();
+      renderAppointmentsTable();
+      renderBillsTable();
+    }
+
+    function renderPatientsTable() {
+      var rows = readRows("patients");
+      var tbody = document.getElementById("patients-tbody");
+      tbody.innerHTML = "";
+      var shown = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        if (currentUser.role === "Patient" && rows[i][0] !== currentUser.linkedId) continue;
+        if (activePatientFilter !== null && rows[i][0] !== activePatientFilter) continue;
+        var tr = document.createElement("tr");
+        for (var c = 0; c < 5; c++) {
+          var td = document.createElement("td");
+          td.textContent = rows[i][c];
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+        shown++;
+      }
+
+      if (shown === 0) {
+        var emptyTr = document.createElement("tr");
+        var emptyTd = document.createElement("td");
+        emptyTd.colSpan = 5;
+        emptyTd.textContent = "No patient records found.";
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+    }
+
+    function handleAddPatient(e) {
+      e.preventDefault();
+      var name = clean(document.getElementById("pname").value);
+      var age = clean(document.getElementById("page").value);
+      var gender = document.getElementById("pgender").value;
+      var phone = clean(document.getElementById("pphone").value);
+      var msg = document.getElementById("patient-msg");
+      var validPhone = formatValidPhone(phone);
+      if (!validPhone) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = "Mobile number must start with +91 followed by exact 10 digits (e.g. +91 9876543210).";
+        return;
+      }
+      phone = validPhone;
+      var rows = readRows("patients");
+      var maxId = 1000;
+      for (var i = 0; i < rows.length; i++) {
+        var id = parseInt(rows[i][0], 10);
+        if (id > maxId) maxId = id;
+      }
+      var newId = String(maxId + 1);
+      rows.push([newId, name, age, gender, phone]);
+      writeRows("patients", rows);
+
+      document.getElementById("pname").value = "";
+      document.getElementById("pphone").value = "";
+      msg.className = "msg-box msg-ok";
+      msg.textContent = "Patient saved! Assigned Patient ID: " + newId;
+      renderPatientsTable();
+    }
+
+    function searchPatient() {
+      var idVal = clean(document.getElementById("search-patient-id").value);
+      var res = document.getElementById("search-result");
+      if (!idVal) {
+        activePatientFilter = null;
+        res.textContent = "";
+        renderPatientsTable();
+        return;
+      }
+      var rows = readRows("patients");
+      var found = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === idVal) found = true;
+      }
+      activePatientFilter = idVal;
+      renderPatientsTable();
+      res.className = found ? "msg-box msg-ok" : "msg-box msg-error";
+      res.textContent = found ? "Showing Patient ID " + idVal : "No patient found with ID " + idVal;
+    }
+
+    function clearSearch() {
+      document.getElementById("search-patient-id").value = "";
+      document.getElementById("search-result").textContent = "";
+      activePatientFilter = null;
+      renderPatientsTable();
+    }
+
+    function renderDoctorsTable() {
+      var rows = readRows("doctors");
+      var tbody = document.getElementById("doctors-tbody");
+      tbody.innerHTML = "";
+
+      for (var i = 0; i < rows.length; i++) {
+        var tr = document.createElement("tr");
+        var cells = [rows[i][0], rows[i][1], rows[i][2], "Rs. " + rows[i][3], rows[i][4]];
+        for (var c = 0; c < cells.length; c++) {
+          var td = document.createElement("td");
+          td.textContent = cells[c];
+          tr.appendChild(td);
+        }
+        var statusTd = document.createElement("td");
+        statusTd.textContent = rows[i][5];
+        statusTd.className = rows[i][5] === "Available" ? "status-available" : "status-alert";
+        tr.appendChild(statusTd);
+
+        var actTd = document.createElement("td");
+        if (currentUser.role === "Admin") {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "small-btn";
+          btn.textContent = rows[i][5] === "Available" ? "Mark Unavailable" : "Mark Available";
+          btn.setAttribute("data-doc-id", rows[i][0]);
+          btn.onclick = function () {
+            toggleDoctorStatus(this.getAttribute("data-doc-id"));
+          };
+          actTd.appendChild(btn);
+        } else {
+          actTd.textContent = "-";
+        }
+        tr.appendChild(actTd);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function toggleDoctorStatus(docId) {
+      var rows = readRows("doctors");
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === docId) {
+          rows[i][5] = rows[i][5] === "Available" ? "Unavailable" : "Available";
+          break;
+        }
+      }
+      writeRows("doctors", rows);
+      renderDoctorsTable();
+    }
+
+    function checkAppointmentConflict(docId, date, time, ignoreId) {
+      var docs = readRows("doctors");
+      var docFound = null;
+      for (var i = 0; i < docs.length; i++) {
+        if (docs[i][0] === docId) docFound = docs[i];
+      }
+      if (!docFound) return "Doctor ID " + docId + " does not exist.";
+      if (docFound[5] !== "Available") {
+        return "Booking blocked: " + docFound[1] + " is currently Unavailable.";
+      }
+
+      var appts = readRows("appointments");
+      for (var j = 0; j < appts.length; j++) {
+        if (appts[j][0] === ignoreId) continue;
+        if (appts[j][5] === "Cancelled") continue;
+        if (appts[j][2] === docId && appts[j][3] === date && appts[j][4] === time) {
+          return "Conflict: " + docFound[1] + " already has an appointment on " + date + " at " + time + ".";
+        }
+      }
+      return "";
+    }
+
+    function showNotification(text) {
+      var box = document.getElementById("notification-banner");
+      box.textContent = "Patient Notification: " + text;
+      box.style.display = "block";
+    }
+
+    function handleBookAppointment(e) {
+      e.preventDefault();
+      var pid = currentUser.role === "Patient" ? currentUser.linkedId : clean(document.getElementById("apid").value);
+      var did = clean(document.getElementById("adid").value);
+      var date = clean(document.getElementById("adate").value);
+      var time = clean(document.getElementById("atime").value);
+      var msg = document.getElementById("appt-msg");
+
+      var err = checkAppointmentConflict(did, date, time, "");
+      if (err) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = err;
+        return;
+      }
+
+      var rows = readRows("appointments");
+      var maxId = 2000;
+      for (var i = 0; i < rows.length; i++) {
+        var id = parseInt(rows[i][0], 10);
+        if (id > maxId) maxId = id;
+      }
+      var newId = String(maxId + 1);
+      rows.push([newId, pid, did, date, time, "Scheduled"]);
+      writeRows("appointments", rows);
+
+      msg.className = "msg-box msg-ok";
+      msg.textContent = "Appointment booked! Appointment ID: " + newId;
+      showNotification("Appointment " + newId + " confirmed for Patient " + pid + " with Doctor " + did + " on " + date + " at " + time + ".");
+      renderAppointmentsTable();
+    }
+
+    function openReschedule(apptId) {
+      var rows = readRows("appointments");
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === apptId) {
+          document.getElementById("res-appt-id").value = rows[i][0];
+          document.getElementById("res-appt-label").textContent = "#" + rows[i][0];
+          document.getElementById("res-doc-id").value = rows[i][2];
+          document.getElementById("res-date").value = rows[i][3];
+          document.getElementById("res-time").value = rows[i][4];
+          document.getElementById("res-msg").textContent = "";
+          document.getElementById("reschedule-form").style.display = "block";
+          return;
+        }
+      }
+    }
+
+    function closeReschedule() {
+      document.getElementById("reschedule-form").style.display = "none";
+    }
+
+    function handleRescheduleSave(e) {
+      e.preventDefault();
+      var id = document.getElementById("res-appt-id").value;
+      var newDoc = clean(document.getElementById("res-doc-id").value);
+      var newDate = clean(document.getElementById("res-date").value);
+      var newTime = clean(document.getElementById("res-time").value);
+      var msg = document.getElementById("res-msg");
+
+      var err = checkAppointmentConflict(newDoc, newDate, newTime, id);
+      if (err) {
+        msg.className = "msg-box msg-error";
+        msg.textContent = err;
+        return;
+      }
+
+      var rows = readRows("appointments");
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === id) {
+          rows[i][2] = newDoc;
+          rows[i][3] = newDate;
+          rows[i][4] = newTime;
+          rows[i][5] = "Rescheduled";
+          writeRows("appointments", rows);
+          showNotification("Appointment " + id + " (Patient " + rows[i][1] + ") rescheduled to Doctor " + newDoc + " on " + newDate + " at " + newTime + ".");
+          break;
+        }
+      }
+      closeReschedule();
+      renderAppointmentsTable();
+    }
+
+    function cancelAppointment(apptId) {
+      var rows = readRows("appointments");
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === apptId) {
+          rows[i][5] = "Cancelled";
+          writeRows("appointments", rows);
+          showNotification("Appointment " + apptId + " has been Cancelled. Time slot is now free.");
+          break;
+        }
+      }
+      renderAppointmentsTable();
+    }
+
+    function renderAppointmentsTable() {
+      var rows = readRows("appointments");
+      var tbody = document.getElementById("appointments-tbody");
+      tbody.innerHTML = "";
+      var shown = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        if (currentUser.role === "Patient" && rows[i][1] !== currentUser.linkedId) continue;
+        if (currentUser.role === "Doctor" && rows[i][2] !== currentUser.linkedId) continue;
+
+        var tr = document.createElement("tr");
+        for (var c = 0; c < 6; c++) {
+          var td = document.createElement("td");
+          td.textContent = rows[i][c];
+          if (c === 5) {
+            if (rows[i][c] === "Rescheduled") td.className = "status-pending";
+            else if (rows[i][c] === "Cancelled") td.className = "status-alert";
+            else td.className = "status-available";
+          }
+          tr.appendChild(td);
+        }
+
+        var actTd = document.createElement("td");
+        if ((currentUser.role === "Admin" || currentUser.role === "Patient") &&
+            (rows[i][5] === "Scheduled" || rows[i][5] === "Rescheduled")) {
+          var rBtn = document.createElement("button");
+          rBtn.type = "button";
+          rBtn.className = "small-btn";
+          rBtn.textContent = "Reschedule";
+          rBtn.setAttribute("data-id", rows[i][0]);
+          rBtn.onclick = function () { openReschedule(this.getAttribute("data-id")); };
+          actTd.appendChild(rBtn);
+
+          var cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "small-btn btn-light";
+          cBtn.style.marginLeft = "6px";
+          cBtn.textContent = "Cancel";
+          cBtn.setAttribute("data-id", rows[i][0]);
+          cBtn.onclick = function () { cancelAppointment(this.getAttribute("data-id")); };
+          actTd.appendChild(cBtn);
+        } else {
+          actTd.textContent = "-";
+        }
+        tr.appendChild(actTd);
+        tbody.appendChild(tr);
+        shown++;
+      }
+
+      if (shown === 0) {
+        var emptyTr = document.createElement("tr");
+        var emptyTd = document.createElement("td");
+        emptyTd.colSpan = 7;
+        emptyTd.textContent = "No appointments found.";
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+    }
+
+    function handleGenerateBill(e) {
+      e.preventDefault();
+      var pid = clean(document.getElementById("bpid").value);
+      var consult = parseFloat(document.getElementById("bconsult").value) || 0;
+      var med = parseFloat(document.getElementById("bmed").value) || 0;
+      var total = consult + med;
+      var status = document.getElementById("bstatus").value;
+
+      var rows = readRows("bills");
+      var maxId = 4000;
+      for (var i = 0; i < rows.length; i++) {
+        var id = parseInt(rows[i][0], 10);
+        if (id > maxId) maxId = id;
+      }
+      var newId = String(maxId + 1);
+      rows.push([newId, pid, consult.toFixed(2), med.toFixed(2), total.toFixed(2), status]);
+      writeRows("bills", rows);
+
+      var msg = document.getElementById("bill-msg");
+      msg.className = "msg-box msg-ok";
+      msg.textContent = "Bill #" + newId + " created. Total: Rs. " + total.toFixed(2);
+      renderBillsTable();
+    }
+
+    function toggleBillStatus(billId) {
+      var rows = readRows("bills");
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === billId) {
+          rows[i][5] = rows[i][5] === "Paid" ? "Pending" : "Paid";
+          break;
+        }
+      }
+      writeRows("bills", rows);
+      renderBillsTable();
+    }
+
+    function renderBillsTable() {
+      var rows = readRows("bills");
+      var tbody = document.getElementById("bills-tbody");
+      tbody.innerHTML = "";
+      var shown = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        if (currentUser.role === "Patient" && rows[i][1] !== currentUser.linkedId) continue;
+
+        var tr = document.createElement("tr");
+        var cells = [rows[i][0], rows[i][1], "Rs. " + rows[i][2], "Rs. " + rows[i][3], "Rs. " + rows[i][4]];
+        for (var c = 0; c < cells.length; c++) {
+          var td = document.createElement("td");
+          td.textContent = cells[c];
+          tr.appendChild(td);
+        }
+        var stTd = document.createElement("td");
+        stTd.textContent = rows[i][5];
+        stTd.className = rows[i][5] === "Paid" ? "status-available" : "status-pending";
+        tr.appendChild(stTd);
+
+        var actTd = document.createElement("td");
+        if (currentUser.role === "Admin") {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "small-btn";
+          btn.textContent = rows[i][5] === "Paid" ? "Mark Pending" : "Mark Paid";
+          btn.setAttribute("data-id", rows[i][0]);
+          btn.onclick = function () { toggleBillStatus(this.getAttribute("data-id")); };
+          actTd.appendChild(btn);
+        } else {
+          actTd.textContent = "-";
+        }
+        tr.appendChild(actTd);
+        tbody.appendChild(tr);
+        shown++;
+      }
+
+      if (shown === 0) {
+        var emptyTr = document.createElement("tr");
+        var emptyTd = document.createElement("td");
+        emptyTd.colSpan = 7;
+        emptyTd.textContent = "No bills found.";
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+    }
+  </script>
+
+</body>
+</html>
