@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sageleaf Clinic - Management System</title>
   <style>
     body { font-family: Arial, sans-serif; background-color: #f7f5ee; color: #222222; margin: 0; padding: 0; }
@@ -60,7 +61,7 @@
         </td>
         <td id="user-bar" class="user-cell hidden">
           <span id="welcome-text"></span>
-          <button type="button" class="btn-outline" onclick="doLogout()">Logout</button>
+          <button id="logout-btn" class="btn-outline">Logout</button>
         </td>
       </tr>
     </table>
@@ -69,6 +70,7 @@
 
 <main class="container">
 
+  <!-- LOGIN & PATIENT REGISTRATION -->
   <section id="auth-section">
     <table class="layout-table">
       <tr>
@@ -76,11 +78,13 @@
           <div class="card">
             <h2>System Login</h2>
             <p class="muted">Sign in with your clinic username and password.</p>
-            <label>Username</label>
-            <input type="text" id="login-username" placeholder="e.g., admin or aarav">
-            <label>Password</label>
-            <input type="password" id="login-password" placeholder="Enter password">
-            <button type="button" class="btn full-width" onclick="doLogin()">Login</button>
+            <form id="login-form">
+              <label>Username</label>
+              <input type="text" id="login-username" required placeholder="e.g., admin or aarav">
+              <label>Password</label>
+              <input type="password" id="login-password" required placeholder="Enter password">
+              <button type="submit" class="btn full-width">Login</button>
+            </form>
             <p id="login-msg" class="msg"></p>
             <div class="demo-box">
               <strong>Sample Credentials (All 4 Roles):</strong>
@@ -98,23 +102,25 @@
           <div class="card">
             <h2>New Patient Registration</h2>
             <p class="muted">Create a new patient portal account.</p>
-            <label>Full Name</label>
-            <input type="text" id="reg-fullname" placeholder="e.g., Sneha Kulkarni">
-            <label>Username</label>
-            <input type="text" id="reg-username" placeholder="Choose a username">
-            <label>Password</label>
-            <input type="password" id="reg-password" placeholder="Create password (min 4 chars)">
-            <label>Age</label>
-            <input type="number" id="reg-age" min="1" max="120" value="25">
-            <label>Gender</label>
-            <select id="reg-gender">
-              <option>Female</option>
-              <option>Male</option>
-              <option>Other</option>
-            </select>
-            <label>Mobile Number</label>
-            <input type="text" id="reg-phone" placeholder="+91 9876543210">
-            <button type="button" class="btn full-width" onclick="doRegister()">Register Patient</button>
+            <form id="register-form">
+              <label>Full Name</label>
+              <input type="text" id="reg-fullname" required placeholder="e.g., Sneha Kulkarni">
+              <label>Username</label>
+              <input type="text" id="reg-username" required placeholder="Choose a username">
+              <label>Password</label>
+              <input type="password" id="reg-password" required placeholder="Create password (min 4 chars)">
+              <label>Age</label>
+              <input type="number" id="reg-age" min="1" max="120" value="25" required>
+              <label>Gender</label>
+              <select id="reg-gender">
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+              </select>
+              <label>Mobile Number</label>
+              <input type="text" id="reg-phone" required placeholder="+91 9876543210">
+              <button type="submit" class="btn full-width">Register Patient</button>
+            </form>
             <p id="register-msg" class="msg"></p>
           </div>
         </td>
@@ -122,17 +128,19 @@
     </table>
   </section>
 
+  <!-- DASHBOARD -->
   <section id="dashboard-section" class="hidden">
     <nav class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab('tab-overview', this)">Overview</button>
-      <button type="button" class="tab-btn" id="nav-patients" onclick="switchTab('tab-patients', this)">Patients</button>
-      <button type="button" class="tab-btn" onclick="switchTab('tab-doctors', this)">Doctors</button>
-      <button type="button" class="tab-btn" onclick="switchTab('tab-appointments', this)">Appointments</button>
-      <button type="button" class="tab-btn" id="nav-nurse-duty" onclick="switchTab('tab-nurse-duty', this)">Attendance &amp; Leave</button>
-      <button type="button" class="tab-btn" id="nav-billing" onclick="switchTab('tab-billing', this)">Billing</button>
-      <button type="button" class="tab-btn" id="nav-admin" onclick="switchTab('tab-admin', this)">Staff &amp; Approvals</button>
+      <button class="tab-btn active" onclick="switchTab('tab-overview', this)">Overview</button>
+      <button class="tab-btn" id="nav-patients" onclick="switchTab('tab-patients', this)">Patients</button>
+      <button class="tab-btn" onclick="switchTab('tab-doctors', this)">Doctors</button>
+      <button class="tab-btn" onclick="switchTab('tab-appointments', this)">Appointments</button>
+      <button class="tab-btn" id="nav-nurse-duty" onclick="switchTab('tab-nurse-duty', this)">Attendance &amp; Leave</button>
+      <button class="tab-btn" id="nav-billing" onclick="switchTab('tab-billing', this)">Billing</button>
+      <button class="tab-btn" id="nav-admin" onclick="switchTab('tab-admin', this)">Staff &amp; Approvals</button>
     </nav>
 
+    <!-- OVERVIEW -->
     <div id="tab-overview" class="tab-panel">
       <div class="card">
         <h2>Clinic Overview</h2>
@@ -148,18 +156,21 @@
       </div>
     </div>
 
+    <!-- PATIENTS -->
     <div id="tab-patients" class="tab-panel hidden">
       <div class="card" id="add-patient-card">
         <h2>Register Walk-in Patient</h2>
-        <table class="layout-table" style="border-spacing: 8px;">
-          <tr>
-            <td><label>Patient Name</label><input type="text" id="pat-name" placeholder="Full Name"></td>
-            <td><label>Age</label><input type="number" id="pat-age" min="1" max="120" placeholder="Age"></td>
-            <td><label>Gender</label><select id="pat-gender"><option>Male</option><option>Female</option><option>Other</option></select></td>
-            <td><label>Mobile Number</label><input type="text" id="pat-phone" placeholder="+91 9876543210"></td>
-          </tr>
-        </table>
-        <button type="button" class="btn" onclick="addPatient()">Add Patient</button>
+        <form id="add-patient-form">
+          <table class="layout-table" style="border-spacing: 8px;">
+            <tr>
+              <td><label>Patient Name</label><input type="text" id="pat-name" required placeholder="Full Name"></td>
+              <td><label>Age</label><input type="number" id="pat-age" required min="1" max="120" placeholder="Age"></td>
+              <td><label>Gender</label><select id="pat-gender"><option>Male</option><option>Female</option><option>Other</option></select></td>
+              <td><label>Mobile Number</label><input type="text" id="pat-phone" required placeholder="+91 9876543210"></td>
+            </tr>
+          </table>
+          <button type="submit" class="btn">Add Patient</button>
+        </form>
         <p id="patient-msg" class="msg"></p>
       </div>
 
@@ -173,27 +184,33 @@
       </div>
     </div>
 
+    <!-- DOCTORS -->
     <div id="tab-doctors" class="tab-panel hidden">
       <div class="card" id="add-doctor-card">
         <h2>Add Clinic Doctor (Admin Only)</h2>
-        <table class="layout-table" style="border-spacing: 8px;">
-          <tr>
-            <td><label>Doctor Name</label><input type="text" id="doc-name" placeholder="Dr. Full Name"></td>
-            <td><label>Specialization</label><input type="text" id="doc-spec" placeholder="Specialization"></td>
-            <td><label>Fee (INR)</label><input type="number" id="doc-fee" min="100" value="500"></td>
-            <td><label>Schedule</label><input type="text" id="doc-schedule" placeholder="Mon-Sat 10:00-17:00"></td>
-          </tr>
-        </table>
-        <button type="button" class="btn" onclick="addDoctor()">Add Doctor</button>
+        <form id="add-doctor-form">
+          <table class="layout-table" style="border-spacing: 8px;">
+            <tr>
+              <td><label>Doctor Name</label><input type="text" id="doc-name" required placeholder="Dr. Full Name"></td>
+              <td><label>Specialization</label><input type="text" id="doc-spec" required placeholder="Specialization"></td>
+              <td><label>Fee (INR)</label><input type="number" id="doc-fee" required min="100" value="500"></td>
+              <td><label>Schedule</label><input type="text" id="doc-schedule" required placeholder="Mon-Sat 10:00-17:00"></td>
+            </tr>
+          </table>
+          <button type="submit" class="btn">Add Doctor</button>
+        </form>
         <p id="doctor-msg" class="msg"></p>
       </div>
 
+      <!-- DOCTOR LEAVE REQUEST BOX -->
       <div class="card request-box hidden" id="doc-leave-box">
         <h3>Request Leave (Requires Admin Approval)</h3>
-        <label>Reason for Leave</label>
-        <input type="text" id="doc-leave-reason" placeholder="e.g., Medical conference / Personal emergency">
-        <button type="button" class="btn" onclick="submitDocLeave()">Submit Leave Request to Admin</button>
-        <button type="button" class="btn-outline" onclick="document.getElementById('doc-leave-box').classList.add('hidden')">Close</button>
+        <form id="doc-leave-form">
+          <label>Reason for Leave</label>
+          <input type="text" id="doc-leave-reason" required placeholder="e.g., Medical conference / Personal emergency">
+          <button type="submit" class="btn">Submit Leave Request to Admin</button>
+          <button type="button" class="btn-outline" onclick="document.getElementById('doc-leave-box').classList.add('hidden')">Close</button>
+        </form>
       </div>
 
       <div class="card">
@@ -205,29 +222,35 @@
       </div>
     </div>
 
+    <!-- APPOINTMENTS -->
     <div id="tab-appointments" class="tab-panel hidden">
       <div class="card" id="book-appt-card">
         <h2>Schedule Appointment</h2>
-        <table class="layout-table" style="border-spacing: 8px;">
-          <tr>
-            <td id="appt-patient-wrapper"><label>Select Patient</label><select id="appt-patient"></select></td>
-            <td><label>Select Doctor</label><select id="appt-doctor"></select></td>
-            <td><label>Date</label><input type="date" id="appt-date" value="2025-05-15"></td>
-            <td><label>Time</label><input type="time" id="appt-time" value="10:30"></td>
-          </tr>
-        </table>
-        <button type="button" class="btn" onclick="bookAppt()">Book Appointment</button>
+        <form id="book-appt-form">
+          <table class="layout-table" style="border-spacing: 8px;">
+            <tr>
+              <td id="appt-patient-wrapper"><label>Select Patient</label><select id="appt-patient"></select></td>
+              <td><label>Select Doctor</label><select id="appt-doctor"></select></td>
+              <td><label>Date</label><input type="date" id="appt-date" value="2025-05-15" required></td>
+              <td><label>Time</label><input type="time" id="appt-time" value="10:30" required></td>
+            </tr>
+          </table>
+          <button type="submit" class="btn">Book Appointment</button>
+        </form>
         <p id="appt-msg" class="msg"></p>
       </div>
 
+      <!-- CANCELLATION REQUEST BOX (FOR PATIENT & NURSE) -->
       <div class="card request-box hidden" id="cancel-request-box">
         <h3>Request Appointment Cancellation (Admin Approval Required)</h3>
         <p class="muted" id="cancel-req-label">Enter reason for cancellation below.</p>
-        <input type="hidden" id="cancel-appt-index">
-        <label>Reason / Comment for Admin</label>
-        <input type="text" id="cancel-reason-input" placeholder="e.g., Patient requested reschedule / Doctor unavailable">
-        <button type="button" class="btn" onclick="submitCancelReq()">Submit Request to Admin</button>
-        <button type="button" class="btn-outline" onclick="closeCancelBox()">Close</button>
+        <form id="cancel-request-form">
+          <input type="hidden" id="cancel-appt-index">
+          <label>Reason / Comment for Admin</label>
+          <input type="text" id="cancel-reason-input" required placeholder="e.g., Patient requested reschedule / Doctor unavailable">
+          <button type="submit" class="btn">Submit Request to Admin</button>
+          <button type="button" class="btn-outline" onclick="closeCancelBox()">Close</button>
+        </form>
       </div>
 
       <div class="card">
@@ -239,6 +262,7 @@
       </div>
     </div>
 
+    <!-- NURSE ATTENDANCE & LEAVE TAB -->
     <div id="tab-nurse-duty" class="tab-panel hidden">
       <div class="card">
         <h2>Nurse Shift Attendance &amp; Leave Request</h2>
@@ -250,10 +274,12 @@
 
         <div class="request-box hidden" id="nurse-leave-box">
           <h3>Submit Nurse Leave Request</h3>
-          <label>Leave Date &amp; Reason</label>
-          <input type="text" id="nurse-leave-reason" placeholder="e.g., 2025-05-18 - Family function">
-          <button type="button" class="btn" onclick="submitNurseLeave()">Send Leave Request</button>
-          <button type="button" class="btn-outline" onclick="document.getElementById('nurse-leave-box').classList.add('hidden')">Close</button>
+          <form id="nurse-leave-form">
+            <label>Leave Date &amp; Reason</label>
+            <input type="text" id="nurse-leave-reason" required placeholder="e.g., 2025-05-18 - Family function">
+            <button type="submit" class="btn">Send Leave Request</button>
+            <button type="button" class="btn-outline" onclick="document.getElementById('nurse-leave-box').classList.add('hidden')">Close</button>
+          </form>
         </div>
       </div>
 
@@ -266,17 +292,20 @@
       </div>
     </div>
 
+    <!-- BILLING (ADMIN ONLY) -->
     <div id="tab-billing" class="tab-panel hidden">
       <div class="card" id="create-bill-card">
         <h2>Generate Patient Bill (Admin Only)</h2>
-        <table class="layout-table" style="border-spacing: 8px;">
-          <tr>
-            <td><label>Select Appointment</label><select id="bill-appt"></select></td>
-            <td><label>Consultation Fee (INR)</label><input type="number" id="bill-consult" min="0" value="500"></td>
-            <td><label>Medicines / Therapy (INR)</label><input type="number" id="bill-med" min="0" value="250"></td>
-          </tr>
-        </table>
-        <button type="button" class="btn" onclick="createBill()">Generate Bill</button>
+        <form id="create-bill-form">
+          <table class="layout-table" style="border-spacing: 8px;">
+            <tr>
+              <td><label>Select Appointment</label><select id="bill-appt"></select></td>
+              <td><label>Consultation Fee (INR)</label><input type="number" id="bill-consult" required min="0" value="500"></td>
+              <td><label>Medicines / Therapy (INR)</label><input type="number" id="bill-med" required min="0" value="250"></td>
+            </tr>
+          </table>
+          <button type="submit" class="btn">Generate Bill</button>
+        </form>
         <p id="bill-msg" class="msg"></p>
       </div>
 
@@ -289,18 +318,21 @@
       </div>
     </div>
 
+    <!-- ADMIN STAFF & LEAVE APPROVALS -->
     <div id="tab-admin" class="tab-panel hidden">
       <div class="card">
         <h2>Nursing Staff &amp; Leave Approvals (Admin Only)</h2>
-        <table class="layout-table" style="border-spacing: 8px;">
-          <tr>
-            <td><label>Nurse Name</label><input type="text" id="nurse-name" placeholder="e.g., Nurse Kavita"></td>
-            <td><label>Login Username</label><input type="text" id="nurse-user" placeholder="e.g., nurse.kavita"></td>
-            <td><label>Password</label><input type="password" id="nurse-pass" placeholder="Min 4 chars"></td>
-            <td><label>Shift / Duty</label><input type="text" id="nurse-shift" placeholder="Morning 08:00-16:00"></td>
-          </tr>
-        </table>
-        <button type="button" class="btn" onclick="addNurse()">Add Nurse</button>
+        <form id="add-nurse-form">
+          <table class="layout-table" style="border-spacing: 8px;">
+            <tr>
+              <td><label>Nurse Name</label><input type="text" id="nurse-name" required placeholder="e.g., Nurse Kavita"></td>
+              <td><label>Login Username</label><input type="text" id="nurse-user" required placeholder="e.g., nurse.kavita"></td>
+              <td><label>Password</label><input type="password" id="nurse-pass" required placeholder="Min 4 chars"></td>
+              <td><label>Shift / Duty</label><input type="text" id="nurse-shift" required placeholder="Morning 08:00-16:00"></td>
+            </tr>
+          </table>
+          <button type="submit" class="btn">Add Nurse</button>
+        </form>
         <p id="nurse-msg" class="msg"></p>
 
         <h3>Nurse Attendance &amp; Leave Requests</h3>
@@ -321,7 +353,7 @@
       <div class="card">
         <h2>Reset Demo Data</h2>
         <p class="muted">Restore default clinic records before starting your presentation.</p>
-        <button type="button" class="btn-danger" onclick="resetDemo()">Reset All Clinic Data</button>
+        <button id="reset-demo-btn" class="btn-danger">Reset All Clinic Data</button>
         <p id="reset-msg" class="msg"></p>
       </div>
     </div>
@@ -365,99 +397,71 @@ var DEFAULT_DATA = {
   ]
 };
 
-var db = null;
+var db;
 try {
-  db = JSON.parse(localStorage.getItem("sageleaf_db_v6"));
-} catch (err) {
-  db = null;
-}
-if (!db || !db.users) {
+  var savedData = localStorage.getItem("sageleaf_db_v4");
+  db = savedData ? JSON.parse(savedData) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  if (!db || !Array.isArray(db.users) || !Array.isArray(db.patients) ||
+      !Array.isArray(db.doctors) || !Array.isArray(db.nurses) ||
+      !Array.isArray(db.appointments) || !Array.isArray(db.bills)) {
+    db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+} catch (storageError) {
   db = JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
-
 var user = null;
 
-function save() {
-  try {
-    localStorage.setItem("sageleaf_db_v6", JSON.stringify(db));
-  } catch (err) {}
-}
+function save() { localStorage.setItem("sageleaf_db_v4", JSON.stringify(db)); }
+function msg(id, text, err) { var e = document.getElementById(id); e.textContent = text; e.className = err ? "msg error" : "msg ok"; }
+function validPhone(p) { p = p.trim(); return p.indexOf("+91 ") === 0 && p.length === 14; }
+function getName(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name; return "#" + id; }
 
-function msg(id, text, err) {
-  var e = document.getElementById(id);
-  e.textContent = text;
-  e.className = err ? "msg error" : "msg ok";
-}
-
-function validPhone(p) {
-  p = p.trim();
-  return p.indexOf("+91 ") === 0 && p.length === 14;
-}
-
-function getName(list, id) {
-  for (var i = 0; i < list.length; i++) {
-    if (list[i].id === id) return list[i].name;
-  }
-  return "#" + id;
-}
-
-function doLogin() {
+document.getElementById("login-form").onsubmit = function(e) {
+  e.preventDefault();
   var u = document.getElementById("login-username").value.trim();
   var p = document.getElementById("login-password").value.trim();
-  if (!u || !p) {
-    msg("login-msg", "Please enter both username and password.", true);
-    return;
-  }
+  document.getElementById("login-msg").textContent = "";
   for (var i = 0; i < db.users.length; i++) {
     if (db.users[i].u === u && db.users[i].p === p) {
       user = db.users[i];
+      document.getElementById("login-password").value = "";
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("user-bar").classList.remove("hidden");
       document.getElementById("welcome-text").textContent = "Logged in: " + user.u + " (" + user.role + ")";
-      msg("login-msg", "", false);
       closeCancelBox();
-      setupRole();
-      renderAll();
-      return;
+      setupRole(); renderAll(); return;
     }
   }
   msg("login-msg", "Invalid username or password.", true);
-}
+};
 
-function doLogout() {
+document.getElementById("register-form").onsubmit = function(e) {
+  e.preventDefault();
+  var name = document.getElementById("reg-fullname").value.trim();
+  var u = document.getElementById("reg-username").value.trim();
+  var p = document.getElementById("reg-password").value.trim();
+  var phone = document.getElementById("reg-phone").value.trim();
+  if (p.length < 4) return msg("register-msg", "Password must be at least 4 characters.", true);
+  if (!validPhone(phone)) return msg("register-msg", "Phone must be +91 followed by space and 10 digits.", true);
+  for (var i = 0; i < db.users.length; i++) if (db.users[i].u === u) return msg("register-msg", "Username already exists.", true);
+
+  var newId = String(1001 + db.patients.length);
+  db.patients.push({ id: newId, name: name, age: document.getElementById("reg-age").value, gender: document.getElementById("reg-gender").value, phone: phone });
+  db.users.push({ u: u, p: p, role: "Patient", id: newId });
+  save(); e.target.reset();
+  msg("register-msg", "Registered! Your Patient ID is " + newId, false);
+};
+
+document.getElementById("logout-btn").onclick = function() {
   user = null;
   closeCancelBox();
   document.getElementById("dashboard-section").classList.add("hidden");
   document.getElementById("user-bar").classList.add("hidden");
   document.getElementById("auth-section").classList.remove("hidden");
-}
-
-function doRegister() {
-  var name = document.getElementById("reg-fullname").value.trim();
-  var u = document.getElementById("reg-username").value.trim();
-  var p = document.getElementById("reg-password").value.trim();
-  var age = document.getElementById("reg-age").value;
-  var gender = document.getElementById("reg-gender").value;
-  var phone = document.getElementById("reg-phone").value.trim();
-
-  if (!name || !u || !p) return msg("register-msg", "Please fill in all fields.", true);
-  if (p.length < 4) return msg("register-msg", "Password must be at least 4 characters.", true);
-  if (!validPhone(phone)) return msg("register-msg", "Phone must be +91 followed by space and 10 digits.", true);
-  for (var i = 0; i < db.users.length; i++) {
-    if (db.users[i].u === u) return msg("register-msg", "Username already exists.", true);
-  }
-
-  var newId = String(1001 + db.patients.length);
-  db.patients.push({ id: newId, name: name, age: age, gender: gender, phone: phone });
-  db.users.push({ u: u, p: p, role: "Patient", id: newId });
-  save();
-  document.getElementById("reg-fullname").value = "";
-  document.getElementById("reg-username").value = "";
-  document.getElementById("reg-password").value = "";
-  document.getElementById("reg-phone").value = "";
-  msg("register-msg", "Registered! Your Patient ID is " + newId + ". You can now log in.", false);
-}
+  document.getElementById("login-form").reset();
+  document.getElementById("login-msg").textContent = "";
+};
 
 function setupRole() {
   var r = user.role;
@@ -486,8 +490,7 @@ function setupRole() {
 }
 
 function switchTab(id, btn) {
-  var tabs = document.querySelectorAll(".tab-panel");
-  var btns = document.querySelectorAll(".tab-btn");
+  var tabs = document.querySelectorAll(".tab-panel"), btns = document.querySelectorAll(".tab-btn");
   for (var i = 0; i < tabs.length; i++) tabs[i].classList.add("hidden");
   for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
   document.getElementById(id).classList.remove("hidden");
@@ -506,21 +509,22 @@ function closeCancelBox() {
   document.getElementById("cancel-request-box").classList.add("hidden");
 }
 
-function submitCancelReq() {
+document.getElementById("cancel-request-form").onsubmit = function(e) {
+  e.preventDefault();
   var idx = Number(document.getElementById("cancel-appt-index").value);
   var reason = document.getElementById("cancel-reason-input").value.trim();
-  if (!reason) return alert("Please enter a reason for cancellation.");
+  if (!reason) return;
   db.appointments[idx].status = "Cancel Requested";
   db.appointments[idx].reason = "[" + user.role + "] " + reason;
   save();
   closeCancelBox();
   msg("appt-msg", "Cancellation request sent to Admin for approval.", false);
   renderAll();
-}
+};
 
-function submitDocLeave() {
+document.getElementById("doc-leave-form").onsubmit = function(e) {
+  e.preventDefault();
   var reason = document.getElementById("doc-leave-reason").value.trim();
-  if (!reason) return alert("Please enter a reason for leave.");
   for (var i = 0; i < db.doctors.length; i++) {
     if (db.doctors[i].id === user.id) {
       db.doctors[i].status = "Leave Requested";
@@ -528,12 +532,11 @@ function submitDocLeave() {
       break;
     }
   }
-  save();
-  document.getElementById("doc-leave-reason").value = "";
+  save(); e.target.reset();
   document.getElementById("doc-leave-box").classList.add("hidden");
   msg("doctor-msg", "Leave request submitted to Admin.", false);
   renderAll();
-}
+};
 
 function markNurseAttendance(st) {
   for (var i = 0; i < db.nurses.length; i++) {
@@ -548,9 +551,9 @@ function markNurseAttendance(st) {
   renderAll();
 }
 
-function submitNurseLeave() {
+document.getElementById("nurse-leave-form").onsubmit = function(e) {
+  e.preventDefault();
   var reason = document.getElementById("nurse-leave-reason").value.trim();
-  if (!reason) return alert("Please enter leave date and reason.");
   for (var i = 0; i < db.nurses.length; i++) {
     if (db.nurses[i].id === user.id) {
       db.nurses[i].status = "Leave Requested";
@@ -558,12 +561,11 @@ function submitNurseLeave() {
       break;
     }
   }
-  save();
-  document.getElementById("nurse-leave-reason").value = "";
+  save(); e.target.reset();
   document.getElementById("nurse-leave-box").classList.add("hidden");
   msg("nurse-duty-msg", "Leave request sent to Admin.", false);
   renderAll();
-}
+};
 
 function renderAll() {
   if (!user) return;
@@ -592,14 +594,14 @@ function renderAll() {
     var actCell = "";
     if (user.role === "Admin") {
       if (dc.status === "Leave Requested") {
-        actCell = "<td><button type='button' class='btn-sm-red' onclick='setDocStatus(" + j + ", "On Leave")'>Approve Leave</button>" +
-                  "<button type='button' class='btn-sm' onclick='setDocStatus(" + j + ", "Available")'>Reject</button></td>";
+        actCell = "<td><button class='btn-sm-red' onclick='setDocStatus(" + j + ", &quot;On Leave&quot;)'>Approve Leave</button>" +
+                  "<button class='btn-sm' onclick='setDocStatus(" + j + ", &quot;Available&quot;)'>Reject</button></td>";
       } else {
-        actCell = "<td><button type='button' class='btn-sm' onclick='toggleDoc(" + j + ")'>Toggle Status</button></td>";
+        actCell = "<td><button class='btn-sm' onclick='toggleDoc(" + j + ")'>Toggle Status</button></td>";
       }
     } else if (user.role === "Doctor") {
       if (dc.id === user.id && dc.status === "Available") {
-        actCell = "<td><button type='button' class='btn-sm' onclick='document.getElementById("doc-leave-box").classList.remove("hidden")'>Request Leave</button></td>";
+        actCell = "<td><button class='btn-sm' onclick='document.getElementById(&quot;doc-leave-box&quot;).classList.remove(&quot;hidden&quot;)'>Request Leave</button></td>";
       } else {
         actCell = "<td>-</td>";
       }
@@ -619,17 +621,17 @@ function renderAll() {
     var aBtn = "-";
     if (ap.status === "Scheduled") {
       if (user.role === "Admin") {
-        aBtn = "<button type='button' class='btn-sm' onclick='setAppt(" + k + ", "Completed")'>Complete</button>" +
-               "<button type='button' class='btn-sm-red' onclick='setAppt(" + k + ", "Cancelled")'>Cancel</button>";
+        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ", &quot;Completed&quot;)'>Complete</button>" +
+               "<button class='btn-sm-red' onclick='setAppt(" + k + ", &quot;Cancelled&quot;)'>Cancel</button>";
       } else if (user.role === "Doctor" && ap.docId === user.id) {
-        aBtn = "<button type='button' class='btn-sm' onclick='setAppt(" + k + ", "Completed")'>Complete</button>";
+        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ", &quot;Completed&quot;)'>Complete</button>";
       } else if (user.role === "Nurse" || user.role === "Patient") {
-        aBtn = "<button type='button' class='btn-sm-red' onclick='openCancelBox(" + k + ")'>Request Cancel</button>";
+        aBtn = "<button class='btn-sm-red' onclick='openCancelBox(" + k + ")'>Request Cancel</button>";
       }
     } else if (ap.status === "Cancel Requested") {
       if (user.role === "Admin") {
-        aBtn = "<button type='button' class='btn-sm-red' onclick='setAppt(" + k + ", "Cancelled")'>Approve Cancel</button>" +
-               "<button type='button' class='btn-sm' onclick='setAppt(" + k + ", "Scheduled")'>Reject</button>";
+        aBtn = "<button class='btn-sm-red' onclick='setAppt(" + k + ", &quot;Cancelled&quot;)'>Approve Cancel</button>" +
+               "<button class='btn-sm' onclick='setAppt(" + k + ", &quot;Scheduled&quot;)'>Reject</button>";
       } else {
         aBtn = "Pending Admin Approval";
       }
@@ -644,7 +646,7 @@ function renderAll() {
   for (var m = 0; m < db.bills.length; m++) {
     var bl = db.bills[m];
     if (user.role === "Patient" && bl.patId !== user.id) continue;
-    var bBtn = bl.status === "Unpaid" ? "<button type='button' class='btn-sm' onclick='payBill(" + m + ")'>Pay Now</button>" : "Settled";
+    var bBtn = bl.status === "Unpaid" ? "<button class='btn-sm' onclick='payBill(" + m + ")'>Pay Now</button>" : "Settled";
     bHtml += "<tr><td>" + bl.id + "</td><td>" + bl.apptId + "</td><td>" + getName(db.patients, bl.patId) + "</td><td>Rs. " + bl.consult + "</td><td>Rs. " + bl.med + "</td><td><b>Rs. " + bl.total + "</b></td><td>" + bl.status + "</td><td>" + bBtn + "</td></tr>";
   }
   document.getElementById("bills-tbody").innerHTML = bHtml;
@@ -657,8 +659,8 @@ function renderAll() {
     }
     var nAct = "-";
     if (nu.status === "Leave Requested") {
-      nAct = "<button type='button' class='btn-sm-red' onclick='setNurseStatus(" + nr + ", "On Leave (Approved)")'>Approve Leave</button>" +
-             "<button type='button' class='btn-sm' onclick='setNurseStatus(" + nr + ", "Present (On Duty)")'>Reject</button>";
+      nAct = "<button class='btn-sm-red' onclick='setNurseStatus(" + nr + ", &quot;On Leave (Approved)&quot;)'>Approve Leave</button>" +
+             "<button class='btn-sm' onclick='setNurseStatus(" + nr + ", &quot;Present (On Duty)&quot;)'>Reject</button>";
     }
     nHtml += "<tr><td>" + nu.id + "</td><td>" + nu.name + "</td><td>" + nu.user + "</td><td>" + nu.shift + "</td><td><b>" + nu.status + "</b> (" + (nu.note || "-") + ")</td><td>" + nAct + "</td></tr>";
     rosterHtml += "<tr><td>" + nu.id + "</td><td>" + nu.name + "</td><td>" + nu.shift + "</td><td><b>" + nu.status + "</b> (" + (nu.note || "-") + ")</td></tr>";
@@ -677,92 +679,52 @@ function setNurseStatus(i, st) { db.nurses[i].status = st; if (st.indexOf("Prese
 function setAppt(i, st) { db.appointments[i].status = st; if (st === "Scheduled") db.appointments[i].reason = "Rejected by Admin"; save(); renderAll(); }
 function payBill(i) { db.bills[i].status = "Paid"; save(); renderAll(); }
 
-function addPatient() {
-  var name = document.getElementById("pat-name").value.trim();
-  var age = document.getElementById("pat-age").value;
-  var gender = document.getElementById("pat-gender").value;
+document.getElementById("add-patient-form").onsubmit = function(e) {
+  e.preventDefault();
   var phone = document.getElementById("pat-phone").value.trim();
-  if (!name || !age) return msg("patient-msg", "Enter patient name and age.", true);
   if (!validPhone(phone)) return msg("patient-msg", "Phone must be +91 followed by space and 10 digits.", true);
   var id = String(1001 + db.patients.length);
-  db.patients.push({ id: id, name: name, age: age, gender: gender, phone: phone });
-  save();
-  document.getElementById("pat-name").value = "";
-  document.getElementById("pat-age").value = "";
-  document.getElementById("pat-phone").value = "";
-  msg("patient-msg", "Patient added! ID: " + id, false);
-  renderAll();
-}
+  db.patients.push({ id: id, name: document.getElementById("pat-name").value.trim(), age: document.getElementById("pat-age").value, gender: document.getElementById("pat-gender").value, phone: phone });
+  save(); e.target.reset(); msg("patient-msg", "Patient added! ID: " + id, false); renderAll();
+};
 
-function addDoctor() {
-  var name = document.getElementById("doc-name").value.trim();
-  var spec = document.getElementById("doc-spec").value.trim();
-  var fee = document.getElementById("doc-fee").value;
-  var sched = document.getElementById("doc-schedule").value.trim();
-  if (!name || !spec || !sched) return msg("doctor-msg", "Fill in all doctor details.", true);
+document.getElementById("add-doctor-form").onsubmit = function(e) {
+  e.preventDefault();
   var id = String(101 + db.doctors.length);
-  db.doctors.push({ id: id, name: name, spec: spec, fee: fee, sched: sched, status: "Available", note: "-" });
-  save();
-  document.getElementById("doc-name").value = "";
-  document.getElementById("doc-spec").value = "";
-  document.getElementById("doc-schedule").value = "";
-  msg("doctor-msg", "Doctor added! ID: " + id, false);
-  renderAll();
-}
-
-function addNurse() {
+  db.doctors.push({ id: id, name: document.getElementById("doc-name").value.trim(), spec: document.getElementById("doc-spec").value.trim(), fee: document.getElementById("doc-fee").value, sched: document.getElementById("doc-schedule").value.trim(), status: "Available", note: "-" });
+  save(); e.target.reset(); msg("doctor-msg", "Doctor added! ID: " + id, false); renderAll();
+};
+document.getElementById("add-nurse-form").onsubmit = function(e) {
+  e.preventDefault();
   var name = document.getElementById("nurse-name").value.trim();
   var u = document.getElementById("nurse-user").value.trim();
   var p = document.getElementById("nurse-pass").value.trim();
   var shift = document.getElementById("nurse-shift").value.trim();
-  if (!name || !u || !shift) return msg("nurse-msg", "Fill in all nurse details.", true);
   if (p.length < 4) return msg("nurse-msg", "Password must be at least 4 characters.", true);
   for (var i = 0; i < db.users.length; i++) if (db.users[i].u === u) return msg("nurse-msg", "Username already exists.", true);
   var id = String(201 + db.nurses.length);
   db.nurses.push({ id: id, name: name, user: u, shift: shift, status: "Present (On Duty)", note: "-" });
   db.users.push({ u: u, p: p, role: "Nurse", id: id });
-  save();
-  document.getElementById("nurse-name").value = "";
-  document.getElementById("nurse-user").value = "";
-  document.getElementById("nurse-pass").value = "";
-  document.getElementById("nurse-shift").value = "";
-  msg("nurse-msg", "Nurse added! ID: " + id, false);
-  renderAll();
-}
-
-function bookAppt() {
+  save(); e.target.reset(); msg("nurse-msg", "Nurse added! ID: " + id, false); renderAll();
+};
+document.getElementById("book-appt-form").onsubmit = function(e) {
+  e.preventDefault();
   var patId = user.role === "Patient" ? user.id : document.getElementById("appt-patient").value;
-  var docId = document.getElementById("appt-doctor").value;
-  var date = document.getElementById("appt-date").value;
-  var time = document.getElementById("appt-time").value;
-  if (!docId || !date || !time) return msg("appt-msg", "Select doctor, date, and time.", true);
   var id = String(5001 + db.appointments.length);
-  db.appointments.push({ id: id, patId: patId, docId: docId, date: date, time: time, status: "Scheduled", reason: "-" });
-  save();
-  msg("appt-msg", "Booked! Appointment ID: " + id, false);
-  renderAll();
-}
-
-function createBill() {
-  var val = document.getElementById("bill-appt").value;
-  if (!val) return msg("bill-msg", "No appointment selected.", true);
-  var parts = val.split("|");
-  var c = Number(document.getElementById("bill-consult").value) || 0;
-  var m = Number(document.getElementById("bill-med").value) || 0;
+  db.appointments.push({ id: id, patId: patId, docId: document.getElementById("appt-doctor").value, date: document.getElementById("appt-date").value, time: document.getElementById("appt-time").value, status: "Scheduled", reason: "-" });
+  save(); msg("appt-msg", "Booked! Appointment ID: " + id, false); renderAll();
+};
+document.getElementById("create-bill-form").onsubmit = function(e) {
+  e.preventDefault();
+  var parts = document.getElementById("bill-appt").value.split("|");
+  var c = Number(document.getElementById("bill-consult").value) || 0, m = Number(document.getElementById("bill-med").value) || 0;
   var id = String(9001 + db.bills.length);
   db.bills.push({ id: id, apptId: parts[0], patId: parts[1], consult: c, med: m, total: c + m, status: "Unpaid" });
-  save();
-  msg("bill-msg", "Bill #" + id + " created (Rs. " + (c + m) + ")", false);
-  renderAll();
-}
-
-function resetDemo() {
-  db = JSON.parse(JSON.stringify(DEFAULT_DATA));
-  save();
-  closeCancelBox();
-  msg("reset-msg", "Demo records reset.", false);
-  renderAll();
-}
+  save(); msg("bill-msg", "Bill #" + id + " created (Rs. " + (c + m) + ")", false); renderAll();
+};
+document.getElementById("reset-demo-btn").onclick = function() {
+  db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); closeCancelBox(); msg("reset-msg", "Demo records reset.", false); renderAll();
+};
 </script>
 </body>
 </html>
