@@ -1,802 +1,291 @@
-/* Sageleaf Clinic - Hospital Management System */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_RECORDS 100
-#define MAX_LINE    256
+#define MAX 100
 
-/* Structures */
+struct User { char username[30], password[30], role[15]; int linkedId; };
+struct Patient { int id, age; char name[50], gender[10], phone[20]; };
+struct Doctor { int id, fee; char name[50], spec[40], schedule[30], status[15]; };
+struct Appointment { int id, patId, docId; char date[15], time[10], status[15]; };
+struct Bill { int id, apptId, patId, consult, med, total; char status[15]; };
 
-struct User {
-    char username[30];
-    char password[30];
-    char role[15];   /* Admin, Doctor, Nurse, Patient */
-    int  linkedId;
-    char fullName[50];
-};
+struct User users[MAX]; int uCount = 0;
+struct Patient patients[MAX]; int pCount = 0;
+struct Doctor doctors[MAX]; int dCount = 0;
+struct Appointment appts[MAX]; int aCount = 0;
+struct Bill bills[MAX]; int bCount = 0;
 
-struct Patient {
-    int  id;
-    char name[50];
-    int  age;
-    char gender[10];
-    char phone[20];
-};
-
-struct Doctor {
-    int   id;
-    char  name[50];
-    char  specialization[50];
-    float fee;
-    char  schedule[40];
-    char  status[15]; /* Available or Unavailable */
-};
-
-struct Appointment {
-    int  id;
-    int  patientId;
-    int  doctorId;
-    char date[15];    /* DD/MM/YYYY */
-    char time[10];    /* HH:MM */
-    char status[15];  /* Scheduled, Rescheduled, Completed, Cancelled */
-};
-
-struct Bill {
-    int   billId;
-    int   patientId;
-    float consultFee;
-    float medicineFee;
-    float total;
-    char  status[15]; /* Paid or Pending */
-};
-
-/* Input helper functions */
-
-void removeNewline(char *text) {
-    int len = (int)strlen(text);
-    while (len > 0 && (text[len - 1] == '\n' || text[len - 1] == '\r')) {
-        text[len - 1] = '\0';
-        len--;
-    }
-}
-
-void readText(const char *label, char *buffer, int size) {
-    printf("%s", label);
-    if (fgets(buffer, size, stdin) != NULL) {
-        removeNewline(buffer);
-    } else {
-        buffer[0] = '\0';
-    }
-}
-
-int readNumber(const char *label) {
-    char temp[32];
-    readText(label, temp, sizeof(temp));
-    return atoi(temp);
-}
-
-float readAmount(const char *label) {
-    char temp[32];
-    readText(label, temp, sizeof(temp));
-    return (float)atof(temp);
-}
-
-int isValidPhone(const char *phone) {
-    int i, start = 3, digits = 0;
-    if (strncmp(phone, "+91", 3) != 0) return 0;
-    if (phone[3] == ' ') start = 4;
-    for (i = start; phone[i] != '\0'; i++) {
-        if (phone[i] < '0' || phone[i] > '9') return 0;
-        digits++;
-    }
-    return digits == 10;
-}
-
-void readPhone(char *buffer, int size) {
-    while (1) {
-        readText("Mobile Number (+91 9876543210): ", buffer, size);
-        if (isValidPhone(buffer)) return;
-        printf("Invalid format. Enter +91 followed by exact 10 digits.\n");
-    }
-}
-
-/* File load and save functions using structs */
-
-int loadUsers(struct User list[]) {
+void initDefaults() {
     FILE *fp = fopen("users.txt", "r");
-    char line[MAX_LINE];
-    int count = 0;
-
-    if (fp == NULL) return 0;
-
-    while (count < MAX_RECORDS && fgets(line, sizeof(line), fp) != NULL) {
-        removeNewline(line);
-        if (sscanf(line, "%29[^|]|%29[^|]|%14[^|]|%d|%49[^\n]",
-                   list[count].username, list[count].password, list[count].role,
-                   &list[count].linkedId, list[count].fullName) == 5) {
-            count++;
-        }
-    }
-    fclose(fp);
-    return count;
-}
-
-void saveUsers(struct User list[], int count) {
-    FILE *fp = fopen("users.txt", "w");
-    int i;
-    if (fp == NULL) return;
-    for (i = 0; i < count; i++) {
-        fprintf(fp, "%s|%s|%s|%d|%s\n",
-                list[i].username, list[i].password, list[i].role,
-                list[i].linkedId, list[i].fullName);
-    }
-    fclose(fp);
-}
-
-void normalizePhone(char *phone) {
-    char digits[20];
-    int i, start = 0, d = 0;
-
-    if (strncmp(phone, "+91", 3) == 0) {
-        start = 3;
-    } else if (strncmp(phone, "91", 2) == 0 && strlen(phone) > 10) {
-        start = 2;
-    }
-
-    for (i = start; phone[i] != '\0' && d < 15; i++) {
-        if (phone[i] >= '0' && phone[i] <= '9') {
-            digits[d++] = phone[i];
-        }
-    }
-    digits[d] = '\0';
-
-    if (d > 10) {
-        memmove(digits, digits + (d - 10), 11);
-    } else {
-        if (d == 0) digits[d++] = '9';
-        while (d < 10) digits[d++] = '0';
-        digits[d] = '\0';
-    }
-
-    sprintf(phone, "+91 %s", digits);
-}
-
-void savePatients(struct Patient list[], int count) {
-    FILE *fp = fopen("patients.txt", "w");
-    int i;
-    if (fp == NULL) return;
-    for (i = 0; i < count; i++) {
-        if (!isValidPhone(list[i].phone)) {
-            normalizePhone(list[i].phone);
-        }
-        fprintf(fp, "%d|%s|%d|%s|%s\n",
-                list[i].id, list[i].name, list[i].age, list[i].gender, list[i].phone);
-    }
-    fclose(fp);
-}
-
-int loadPatients(struct Patient list[]) {
-    FILE *fp = fopen("patients.txt", "r");
-    char line[MAX_LINE];
-    int count = 0;
-    int needsSave = 0;
-
-    if (fp == NULL) return 0;
-
-    while (count < MAX_RECORDS && fgets(line, sizeof(line), fp) != NULL) {
-        removeNewline(line);
-        if (sscanf(line, "%d|%49[^|]|%d|%9[^|]|%19[^\n]",
-                   &list[count].id, list[count].name, &list[count].age,
-                   list[count].gender, list[count].phone) == 5) {
-            if (!isValidPhone(list[count].phone)) {
-                normalizePhone(list[count].phone);
-                needsSave = 1;
-            }
-            count++;
-        }
-    }
-    fclose(fp);
-    if (needsSave) {
-        savePatients(list, count);
-    }
-    return count;
-}
-
-int loadDoctors(struct Doctor list[]) {
-    FILE *fp = fopen("doctors.txt", "r");
-    char line[MAX_LINE];
-    int count = 0;
-
-    if (fp == NULL) return 0;
-
-    while (count < MAX_RECORDS && fgets(line, sizeof(line), fp) != NULL) {
-        removeNewline(line);
-        if (sscanf(line, "%d|%49[^|]|%49[^|]|%f|%39[^|]|%14[^\n]",
-                   &list[count].id, list[count].name, list[count].specialization,
-                   &list[count].fee, list[count].schedule, list[count].status) == 6) {
-            count++;
-        }
-    }
-    fclose(fp);
-    return count;
-}
-
-void saveDoctors(struct Doctor list[], int count) {
-    FILE *fp = fopen("doctors.txt", "w");
-    int i;
-    if (fp == NULL) return;
-    for (i = 0; i < count; i++) {
-        fprintf(fp, "%d|%s|%s|%.2f|%s|%s\n",
-                list[i].id, list[i].name, list[i].specialization,
-                list[i].fee, list[i].schedule, list[i].status);
-    }
-    fclose(fp);
-}
-
-int loadAppointments(struct Appointment list[]) {
-    FILE *fp = fopen("appointments.txt", "r");
-    char line[MAX_LINE];
-    int count = 0;
-
-    if (fp == NULL) return 0;
-
-    while (count < MAX_RECORDS && fgets(line, sizeof(line), fp) != NULL) {
-        removeNewline(line);
-        if (sscanf(line, "%d|%d|%d|%14[^|]|%9[^|]|%14[^\n]",
-                   &list[count].id, &list[count].patientId, &list[count].doctorId,
-                   list[count].date, list[count].time, list[count].status) == 6) {
-            count++;
-        }
-    }
-    fclose(fp);
-    return count;
-}
-
-void saveAppointments(struct Appointment list[], int count) {
-    FILE *fp = fopen("appointments.txt", "w");
-    int i;
-    if (fp == NULL) return;
-    for (i = 0; i < count; i++) {
-        fprintf(fp, "%d|%d|%d|%s|%s|%s\n",
-                list[i].id, list[i].patientId, list[i].doctorId,
-                list[i].date, list[i].time, list[i].status);
-    }
-    fclose(fp);
-}
-
-int loadBills(struct Bill list[]) {
-    FILE *fp = fopen("bills.txt", "r");
-    char line[MAX_LINE];
-    int count = 0;
-
-    if (fp == NULL) return 0;
-
-    while (count < MAX_RECORDS && fgets(line, sizeof(line), fp) != NULL) {
-        removeNewline(line);
-        if (sscanf(line, "%d|%d|%f|%f|%f|%14[^\n]",
-                   &list[count].billId, &list[count].patientId,
-                   &list[count].consultFee, &list[count].medicineFee,
-                   &list[count].total, list[count].status) == 6) {
-            count++;
-        }
-    }
-    fclose(fp);
-    return count;
-}
-
-void saveBills(struct Bill list[], int count) {
-    FILE *fp = fopen("bills.txt", "w");
-    int i;
-    if (fp == NULL) return;
-    for (i = 0; i < count; i++) {
-        fprintf(fp, "%d|%d|%.2f|%.2f|%.2f|%s\n",
-                list[i].billId, list[i].patientId,
-                list[i].consultFee, list[i].medicineFee,
-                list[i].total, list[i].status);
-    }
-    fclose(fp);
-}
-
-void createSampleDataIfMissing(void) {
-    FILE *fp;
-
-    fp = fopen("users.txt", "r");
-    if (fp == NULL) {
+    if (!fp) {
         fp = fopen("users.txt", "w");
-        if (fp != NULL) {
-            fprintf(fp, "admin|admin123|Admin|1|Kavita Deshpande\n");
-            fprintf(fp, "dr.ananya|doc123|Doctor|101|Dr. Ananya Kulkarni\n");
-            fprintf(fp, "dr.rajesh|doc123|Doctor|102|Dr. Rajesh Deshmukh\n");
-            fprintf(fp, "nurse.meera|nurse123|Nurse|201|Meera Nair\n");
-            fprintf(fp, "aarav|pat123|Patient|1001|Aarav Sharma\n");
-            fclose(fp);
-        }
-    } else {
+        fprintf(fp, "admin|admin123|Admin|0\ndr.ananya|doc123|Doctor|101\ndr.rajesh|doc123|Doctor|102\nnurse.meera|nurse123|Nurse|201\naarav|pat123|Patient|1001\n");
         fclose(fp);
-    }
 
-    fp = fopen("patients.txt", "r");
-    if (fp == NULL) {
         fp = fopen("patients.txt", "w");
-        if (fp != NULL) {
-            fprintf(fp, "1001|Aarav Sharma|29|Male|+91 9820144512\n");
-            fprintf(fp, "1002|Priya Nair|34|Female|+91 9867231094\n");
-            fprintf(fp, "1003|Rohan Patil|46|Male|+91 9765420811\n");
-            fclose(fp);
-        }
-    } else {
+        fprintf(fp, "1001|Aarav Sharma|29|Male|+91 9820144512\n1002|Priya Nair|34|Female|+91 9867231094\n1003|Rohan Patil|46|Male|+91 9765420811\n");
         fclose(fp);
-    }
 
-    fp = fopen("doctors.txt", "r");
-    if (fp == NULL) {
         fp = fopen("doctors.txt", "w");
-        if (fp != NULL) {
-            fprintf(fp, "101|Dr. Ananya Kulkarni|Ayurvedic General Medicine|500.00|Mon-Sat 09:00-17:00|Available\n");
-            fprintf(fp, "102|Dr. Rajesh Deshmukh|Internal Medicine|600.00|Mon-Sat 10:00-18:00|Available\n");
-            fprintf(fp, "103|Dr. Vikram Joshi|Herbal Dermatology|550.00|Mon-Fri 09:30-16:30|Available\n");
-            fclose(fp);
-        }
-    } else {
+        fprintf(fp, "101|Dr. Ananya Kulkarni|Ayurvedic Medicine|500|Mon-Sat 09:00-17:00|Available\n102|Dr. Rajesh Deshmukh|Internal Medicine|600|Mon-Sat 10:00-18:00|Available\n");
         fclose(fp);
-    }
 
-    fp = fopen("appointments.txt", "r");
-    if (fp == NULL) {
         fp = fopen("appointments.txt", "w");
-        if (fp != NULL) {
-            fprintf(fp, "2001|1001|101|14/12/2026|10:30|Scheduled\n");
-            fprintf(fp, "2002|1002|101|14/12/2026|11:30|Scheduled\n");
-            fprintf(fp, "2003|1003|102|14/12/2026|11:00|Completed\n");
-            fclose(fp);
-        }
-    } else {
+        fprintf(fp, "5001|1001|101|2025-05-12|10:00|Scheduled\n5002|1002|102|2025-05-12|11:30|Completed\n");
         fclose(fp);
-    }
 
-    fp = fopen("bills.txt", "r");
-    if (fp == NULL) {
         fp = fopen("bills.txt", "w");
-        if (fp != NULL) {
-            fprintf(fp, "4001|1003|600.00|240.00|840.00|Paid\n");
-            fprintf(fp, "4002|1001|500.00|180.00|680.00|Pending\n");
-            fclose(fp);
-        }
+        fprintf(fp, "9001|5002|1002|600|350|950|Paid\n9002|5001|1001|500|200|700|Unpaid\n");
+        fclose(fp);
     } else {
         fclose(fp);
     }
 }
 
-/* Login and Registration */
+void loadAll() {
+    FILE *fp;
+    uCount = pCount = dCount = aCount = bCount = 0;
 
-int loginUser(struct User *currentUser) {
-    struct User users[MAX_RECORDS];
-    int count = loadUsers(users);
-    char uname[30], pass[30];
-    int i;
-
-    printf("\n--- Login ---\n");
-    printf("Sample accounts: admin/admin123, dr.ananya/doc123, nurse.meera/nurse123, aarav/pat123\n");
-    readText("Username: ", uname, sizeof(uname));
-    readText("Password: ", pass, sizeof(pass));
-
-    for (i = 0; i < count; i++) {
-        if (strcmp(users[i].username, uname) == 0 && strcmp(users[i].password, pass) == 0) {
-            *currentUser = users[i];
-            printf("Welcome, %s (%s)!\n", currentUser->fullName, currentUser->role);
-            return 1;
-        }
+    if ((fp = fopen("users.txt", "r"))) {
+        while (fscanf(fp, " %29[^|]|%29[^|]|%14[^|]|%d", users[uCount].username, users[uCount].password, users[uCount].role, &users[uCount].linkedId) == 4) uCount++;
+        fclose(fp);
     }
-    printf("Invalid username or password.\n");
-    return 0;
+    if ((fp = fopen("patients.txt", "r"))) {
+        while (fscanf(fp, " %d|%49[^|]|%d|%9[^|]|%19[^\n]", &patients[pCount].id, patients[pCount].name, &patients[pCount].age, patients[pCount].gender, patients[pCount].phone) == 5) pCount++;
+        fclose(fp);
+    }
+    if ((fp = fopen("doctors.txt", "r"))) {
+        while (fscanf(fp, " %d|%49[^|]|%39[^|]|%d|%29[^|]|%14[^\n]", &doctors[dCount].id, doctors[dCount].name, doctors[dCount].spec, &doctors[dCount].fee, doctors[dCount].schedule, doctors[dCount].status) == 6) dCount++;
+        fclose(fp);
+    }
+    if ((fp = fopen("appointments.txt", "r"))) {
+        while (fscanf(fp, " %d|%d|%d|%14[^|]|%9[^|]|%14[^\n]", &appts[aCount].id, &appts[aCount].patId, &appts[aCount].docId, appts[aCount].date, appts[aCount].time, appts[aCount].status) == 6) aCount++;
+        fclose(fp);
+    }
+    if ((fp = fopen("bills.txt", "r"))) {
+        while (fscanf(fp, " %d|%d|%d|%d|%d|%d|%14[^\n]", &bills[bCount].id, &bills[bCount].apptId, &bills[bCount].patId, &bills[bCount].consult, &bills[bCount].med, &bills[bCount].total, bills[bCount].status) == 7) bCount++;
+        fclose(fp);
+    }
 }
 
-void registerPatientAccount(void) {
-    struct User users[MAX_RECORDS];
-    struct Patient patients[MAX_RECORDS];
-    int userCount = loadUsers(users);
-    int patCount = loadPatients(patients);
-    struct User u;
+void generateWebDashboard() {
+    FILE *fp = fopen("index.html", "w");
+    if (!fp) return;
+
+    int i, revenue = 0;
+    for (i = 0; i < bCount; i++) if (strcmp(bills[i].status, "Paid") == 0) revenue += bills[i].total;
+
+    fprintf(fp, "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Sageleaf Clinic</title>\n<style>\n");
+    fprintf(fp, "body{font-family:Arial,sans-serif;background:#f7f5ee;color:#222;margin:0;padding:0;}\n");
+    fprintf(fp, ".header{background:#fff;border-bottom:2px solid #cfd8cb;padding:16px;text-align:center;}\n");
+    fprintf(fp, ".header h1{color:#4f6f52;margin:0;} .container{max-width:900px;margin:20px auto;padding:0 15px;}\n");
+    fprintf(fp, ".section{background:#fff;border:1px solid #cfd8cb;padding:18px;margin-bottom:18px;}\n");
+    fprintf(fp, "h2{color:#4f6f52;margin-top:0;border-bottom:1px solid #e2e8de;padding-bottom:6px;}\n");
+    fprintf(fp, "table{width:100%%;border-collapse:collapse;margin-top:10px;font-size:14px;}\n");
+    fprintf(fp, "th,td{border:1px solid #cfd8cb;padding:8px;text-align:left;} th{background:#eef3ec;}\n");
+    fprintf(fp, "</style></head><body>\n");
+    fprintf(fp, "<div class='header'><h1>Sageleaf Clinic</h1><p>Live Output Generated by main.c</p></div>\n<div class='container'>\n");
+
+    fprintf(fp, "<div class='section'><h2>Clinic Overview</h2><table><tr><th>Patients</th><th>Doctors</th><th>Appointments</th><th>Paid Revenue</th></tr>");
+    fprintf(fp, "<tr><td>%d</td><td>%d</td><td>%d</td><td>Rs. %d</td></tr></table></div>\n", pCount, dCount, aCount, revenue);
+
+    fprintf(fp, "<div class='section'><h2>Patients (patients.txt)</h2><table><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th></tr>");
+    for (i = 0; i < pCount; i++) fprintf(fp, "<tr><td>%d</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td></tr>", patients[i].id, patients[i].name, patients[i].age, patients[i].gender, patients[i].phone);
+    fprintf(fp, "</table></div>\n");
+
+    fprintf(fp, "<div class='section'><h2>Doctors (doctors.txt)</h2><table><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Fee</th><th>Schedule</th><th>Status</th></tr>");
+    for (i = 0; i < dCount; i++) fprintf(fp, "<tr><td>%d</td><td>%s</td><td>%s</td><td>Rs. %d</td><td>%s</td><td>%s</td></tr>", doctors[i].id, doctors[i].name, doctors[i].spec, doctors[i].fee, doctors[i].schedule, doctors[i].status);
+    fprintf(fp, "</table></div>\n");
+
+    fprintf(fp, "<div class='section'><h2>Appointments (appointments.txt)</h2><table><tr><th>Appt ID</th><th>Patient ID</th><th>Doctor ID</th><th>Date</th><th>Time</th><th>Status</th></tr>");
+    for (i = 0; i < aCount; i++) fprintf(fp, "<tr><td>%d</td><td>%d</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td></tr>", appts[i].id, appts[i].patId, appts[i].docId, appts[i].date, appts[i].time, appts[i].status);
+    fprintf(fp, "</table></div>\n");
+
+    fprintf(fp, "<div class='section'><h2>Billing Records (bills.txt)</h2><table><tr><th>Bill ID</th><th>Appt ID</th><th>Patient ID</th><th>Consult</th><th>Meds</th><th>Total</th><th>Status</th></tr>");
+    for (i = 0; i < bCount; i++) fprintf(fp, "<tr><td>%d</td><td>%d</td><td>%d</td><td>Rs. %d</td><td>Rs. %d</td><td><b>Rs. %d</b></td><td>%s</td></tr>", bills[i].id, bills[i].apptId, bills[i].patId, bills[i].consult, bills[i].med, bills[i].total, bills[i].status);
+    fprintf(fp, "</table></div>\n</div></body></html>");
+    fclose(fp);
+}
+
+void saveAll() {
+    FILE *fp; int i;
+    fp = fopen("users.txt", "w");
+    for (i = 0; i < uCount; i++) fprintf(fp, "%s|%s|%s|%d\n", users[i].username, users[i].password, users[i].role, users[i].linkedId);
+    fclose(fp);
+
+    fp = fopen("patients.txt", "w");
+    for (i = 0; i < pCount; i++) fprintf(fp, "%d|%s|%d|%s|%s\n", patients[i].id, patients[i].name, patients[i].age, patients[i].gender, patients[i].phone);
+    fclose(fp);
+
+    fp = fopen("doctors.txt", "w");
+    for (i = 0; i < dCount; i++) fprintf(fp, "%d|%s|%s|%d|%s|%s\n", doctors[i].id, doctors[i].name, doctors[i].spec, doctors[i].fee, doctors[i].schedule, doctors[i].status);
+    fclose(fp);
+
+    fp = fopen("appointments.txt", "w");
+    for (i = 0; i < aCount; i++) fprintf(fp, "%d|%d|%d|%s|%s|%s\n", appts[i].id, appts[i].patId, appts[i].docId, appts[i].date, appts[i].time, appts[i].status);
+    fclose(fp);
+
+    fp = fopen("bills.txt", "w");
+    for (i = 0; i < bCount; i++) fprintf(fp, "%d|%d|%d|%d|%d|%d|%s\n", bills[i].id, bills[i].apptId, bills[i].patId, bills[i].consult, bills[i].med, bills[i].total, bills[i].status);
+    fclose(fp);
+
+    generateWebDashboard();
+}
+
+int isValidPhone(char *p) {
+    return strncmp(p, "+91 ", 4) == 0 && strlen(p) == 14;
+}
+
+void addPatient() {
     struct Patient p;
-    int i, maxId = 1000;
-
-    printf("\n--- New Patient Registration ---\n");
-    readText("Choose Username: ", u.username, sizeof(u.username));
-    for (i = 0; i < userCount; i++) {
-        if (strcmp(users[i].username, u.username) == 0) {
-            printf("Username already exists. Try another.\n");
-            return;
-        }
-    }
-
-    readText("Choose Password: ", u.password, sizeof(u.password));
-    readText("Full Name: ", p.name, sizeof(p.name));
-    p.age = readNumber("Age: ");
-    readText("Gender (Male/Female/Other): ", p.gender, sizeof(p.gender));
-    readPhone(p.phone, sizeof(p.phone));
-
-    for (i = 0; i < patCount; i++) {
-        if (patients[i].id > maxId) maxId = patients[i].id;
-    }
-    p.id = maxId + 1;
-
-    patients[patCount++] = p;
-    savePatients(patients, patCount);
-
-    strcpy(u.role, "Patient");
-    u.linkedId = p.id;
-    strcpy(u.fullName, p.name);
-    users[userCount++] = u;
-    saveUsers(users, userCount);
-
-    printf("Registration successful! Patient ID: %d. You can now log in.\n", p.id);
+    p.id = 1001 + pCount;
+    printf("Full Name: "); scanf(" %49[^\n]", p.name);
+    printf("Age: "); scanf("%d", &p.age);
+    printf("Gender (Male/Female/Other): "); scanf(" %9s", p.gender);
+    printf("Mobile (+91 XXXXXXXXXX): "); scanf(" %19[^\n]", p.phone);
+    if (!isValidPhone(p.phone)) { printf("Invalid phone format!\n"); return; }
+    patients[pCount++] = p;
+    saveAll();
+    printf("Patient Registered! Assigned ID: %d\n", p.id);
 }
 
-/* Clinic Functions */
-
-void addPatient(void) {
-    struct Patient list[MAX_RECORDS];
-    int count = loadPatients(list);
-    struct Patient p;
-    int i, maxId = 1000;
-
-    if (count >= MAX_RECORDS) {
-        printf("Patient list is full.\n");
-        return;
-    }
-
-    for (i = 0; i < count; i++) {
-        if (list[i].id > maxId) maxId = list[i].id;
-    }
-    p.id = maxId + 1;
-
-    printf("\n--- Add New Patient ---\n");
-    readText("Enter Patient Name: ", p.name, sizeof(p.name));
-    p.age = readNumber("Enter Age: ");
-    readText("Enter Gender (Male/Female/Other): ", p.gender, sizeof(p.gender));
-    readPhone(p.phone, sizeof(p.phone));
-
-    list[count++] = p;
-    savePatients(list, count);
-
-    printf("Patient added! Assigned Patient ID: %d\n", p.id);
+void registerPatientAccount() {
+    struct User u; struct Patient p;
+    printf("Choose Username: "); scanf(" %29s", u.username);
+    for (int i = 0; i < uCount; i++) if (strcmp(users[i].username, u.username) == 0) { printf("Username taken!\n"); return; }
+    printf("Choose Password: "); scanf(" %29s", u.password);
+    p.id = 1001 + pCount;
+    printf("Full Name: "); scanf(" %49[^\n]", p.name);
+    printf("Age: "); scanf("%d", &p.age);
+    printf("Gender: "); scanf(" %9s", p.gender);
+    printf("Mobile (+91 XXXXXXXXXX): "); scanf(" %19[^\n]", p.phone);
+    if (!isValidPhone(p.phone)) { printf("Invalid phone format!\n"); return; }
+    strcpy(u.role, "Patient"); u.linkedId = p.id;
+    patients[pCount++] = p; users[uCount++] = u;
+    saveAll();
+    printf("Account Created! Your Patient ID is %d\n", p.id);
 }
 
-void viewPatients(void) {
-    struct Patient list[MAX_RECORDS];
-    int count = loadPatients(list);
-    int i;
-
-    printf("\n--- All Registered Patients ---\n");
-    if (count == 0) {
-        printf("No patient records found.\n");
-        return;
-    }
-
-    printf("%-6s %-22s %-5s %-8s %-18s\n", "ID", "Name", "Age", "Gender", "Phone");
-    printf("---------------------------------------------------------------\n");
-    for (i = 0; i < count; i++) {
-        printf("%-6d %-22s %-5d %-8s %-18s\n",
-               list[i].id, list[i].name, list[i].age, list[i].gender, list[i].phone);
-    }
+void addDoctor() {
+    struct Doctor d;
+    d.id = 101 + dCount;
+    printf("Doctor Name: "); scanf(" %49[^\n]", d.name);
+    printf("Specialization: "); scanf(" %39[^\n]", d.spec);
+    printf("Fee (INR): "); scanf("%d", &d.fee);
+    printf("Schedule: "); scanf(" %29[^\n]", d.schedule);
+    strcpy(d.status, "Available");
+    doctors[dCount++] = d;
+    saveAll();
+    printf("Doctor Added! ID: %d\n", d.id);
 }
 
-void searchPatientById(void) {
-    struct Patient list[MAX_RECORDS];
-    int count = loadPatients(list);
-    int searchId, i, found = 0;
-
-    printf("\n--- Search Patient by ID ---\n");
-    searchId = readNumber("Enter Patient ID (e.g. 1001): ");
-
-    for (i = 0; i < count; i++) {
-        if (list[i].id == searchId) {
-            printf("\nPatient Found:\n");
-            printf("  ID     : %d\n", list[i].id);
-            printf("  Name   : %s\n", list[i].name);
-            printf("  Age    : %d\n", list[i].age);
-            printf("  Gender : %s\n", list[i].gender);
-            printf("  Phone  : %s\n", list[i].phone);
-            found = 1;
-            break;
-        }
-    }
-
-    if (!found) {
-        printf("No patient found with ID %d.\n", searchId);
-    }
-}
-
-void manageDoctors(void) {
-    struct Doctor list[MAX_RECORDS];
-    int count = loadDoctors(list);
-    int i, docId, opt;
-
-    printf("\n--- Doctors & Availability ---\n");
-    printf("%-5s %-22s %-28s %-8s %-12s %s\n", "ID", "Doctor", "Specialization", "Fee(Rs)", "Status", "Schedule");
-    printf("---------------------------------------------------------------------------------------\n");
-    for (i = 0; i < count; i++) {
-        printf("%-5d %-22s %-28s %-8.2f %-12s %s\n",
-               list[i].id, list[i].name, list[i].specialization,
-               list[i].fee, list[i].status, list[i].schedule);
-    }
-
-    opt = readNumber("\nChange a doctor's availability? (1 = Yes, 0 = No): ");
-    if (opt != 1) return;
-
-    docId = readNumber("Enter Doctor ID (e.g. 101): ");
-    for (i = 0; i < count; i++) {
-        if (list[i].id == docId) {
-            int st = readNumber("Enter 1 for Available, 2 for Unavailable: ");
-            strcpy(list[i].status, st == 1 ? "Available" : "Unavailable");
-            saveDoctors(list, count);
-            printf("Updated %s status to %s.\n", list[i].name, list[i].status);
-            return;
-        }
-    }
-    printf("Doctor ID %d not found.\n", docId);
-}
-
-int hasAppointmentConflict(struct Appointment list[], int count, int docId, const char *date, const char *time, int ignoreId) {
-    int i;
-    for (i = 0; i < count; i++) {
-        if (list[i].id == ignoreId) continue;
-        if (strcmp(list[i].status, "Cancelled") == 0) continue;
-        if (list[i].doctorId == docId &&
-            strcmp(list[i].date, date) == 0 &&
-            strcmp(list[i].time, time) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void bookAppointment(void) {
-    struct Appointment appts[MAX_RECORDS];
-    struct Doctor docs[MAX_RECORDS];
-    int apptCount = loadAppointments(appts);
-    int docCount = loadDoctors(docs);
+void bookAppointment(int fixedPatId) {
     struct Appointment a;
-    int i, docFound = 0, maxId = 2000;
-
-    printf("\n--- Book Appointment ---\n");
-    a.patientId = readNumber("Enter Patient ID (e.g. 1001): ");
-    a.doctorId  = readNumber("Enter Doctor ID (e.g. 101): ");
-
-    for (i = 0; i < docCount; i++) {
-        if (docs[i].id == a.doctorId) {
-            docFound = 1;
-            if (strcmp(docs[i].status, "Available") != 0) {
-                printf("Booking blocked: %s is currently Unavailable.\n", docs[i].name);
-                return;
-            }
-            break;
-        }
-    }
-    if (!docFound) {
-        printf("Doctor ID %d not found.\n", a.doctorId);
-        return;
-    }
-
-    readText("Enter Date (DD/MM/YYYY): ", a.date, sizeof(a.date));
-    readText("Enter Time (HH:MM): ", a.time, sizeof(a.time));
-
-    if (hasAppointmentConflict(appts, apptCount, a.doctorId, a.date, a.time, -1)) {
-        printf("Conflict: Doctor %d already has an appointment on %s at %s.\n",
-               a.doctorId, a.date, a.time);
-        return;
-    }
-
-    for (i = 0; i < apptCount; i++) {
-        if (appts[i].id > maxId) maxId = appts[i].id;
-    }
-    a.id = maxId + 1;
+    a.id = 5001 + aCount;
+    if (fixedPatId > 0) a.patId = fixedPatId;
+    else { printf("Enter Patient ID: "); scanf("%d", &a.patId); }
+    printf("Enter Doctor ID: "); scanf("%d", &a.docId);
+    printf("Date (YYYY-MM-DD): "); scanf(" %14s", a.date);
+    printf("Time (HH:MM): "); scanf(" %9s", a.time);
     strcpy(a.status, "Scheduled");
-
-    appts[apptCount++] = a;
-    saveAppointments(appts, apptCount);
-
-    printf("Appointment confirmed! Appointment ID: %d\n", a.id);
+    appts[aCount++] = a;
+    saveAll();
+    printf("Appointment Booked! ID: %d\n", a.id);
 }
 
-void manageAppointments(void) {
-    struct Appointment appts[MAX_RECORDS];
-    struct Doctor docs[MAX_RECORDS];
-    int apptCount = loadAppointments(appts);
-    int docCount = loadDoctors(docs);
-    int i, action, targetId;
-
-    printf("\n--- All Appointments ---\n");
-    printf("%-7s %-10s %-9s %-12s %-8s %s\n", "ApptID", "PatientID", "DoctorID", "Date", "Time", "Status");
-    printf("---------------------------------------------------------------\n");
-    for (i = 0; i < apptCount; i++) {
-        printf("%-7d %-10d %-9d %-12s %-8s %s\n",
-               appts[i].id, appts[i].patientId, appts[i].doctorId,
-               appts[i].date, appts[i].time, appts[i].status);
-    }
-
-    action = readNumber("\n1 = Reschedule, 2 = Cancel, 0 = Back: ");
-    if (action == 0) return;
-
-    targetId = readNumber("Enter Appointment ID (e.g. 2001): ");
-    for (i = 0; i < apptCount; i++) {
-        if (appts[i].id == targetId) {
-            if (action == 2) {
-                strcpy(appts[i].status, "Cancelled");
-                saveAppointments(appts, apptCount);
-                printf("Appointment %d has been Cancelled.\n", appts[i].id);
-                return;
-            }
-            if (action == 1) {
-                int newDoc, j, avail = 0;
-                char newDate[15], newTime[10];
-
-                newDoc = readNumber("Enter New Doctor ID (or same ID): ");
-                for (j = 0; j < docCount; j++) {
-                    if (docs[j].id == newDoc && strcmp(docs[j].status, "Available") == 0) {
-                        avail = 1;
-                        break;
-                    }
-                }
-                if (!avail) {
-                    printf("Reschedule blocked: Doctor %d is not Available.\n", newDoc);
-                    return;
-                }
-
-                readText("Enter New Date (DD/MM/YYYY): ", newDate, sizeof(newDate));
-                readText("Enter New Time (HH:MM): ", newTime, sizeof(newTime));
-
-                if (hasAppointmentConflict(appts, apptCount, newDoc, newDate, newTime, appts[i].id)) {
-                    printf("Conflict: Slot already booked for Doctor %d.\n", newDoc);
-                    return;
-                }
-
-                appts[i].doctorId = newDoc;
-                strcpy(appts[i].date, newDate);
-                strcpy(appts[i].time, newTime);
-                strcpy(appts[i].status, "Rescheduled");
-                saveAppointments(appts, apptCount);
-
-                printf("\n*** PATIENT NOTIFICATION ***\n");
-                printf("Appointment %d (Patient %d) is RESCHEDULED.\n", appts[i].id, appts[i].patientId);
-                printf("New Doctor ID: %d | Date: %s | Time: %s\n", appts[i].doctorId, appts[i].date, appts[i].time);
-                return;
-            }
-        }
-    }
-    printf("Appointment ID %d not found.\n", targetId);
-}
-
-void generateBill(void) {
-    struct Bill bills[MAX_RECORDS];
-    int count = loadBills(bills);
+void generateBill() {
     struct Bill b;
-    int i, maxId = 4000, paidChoice;
-
-    printf("\n--- Generate Bill (Rs.) ---\n");
-    b.patientId   = readNumber("Enter Patient ID (e.g. 1001): ");
-    b.consultFee  = readAmount("Enter Consultation Fee (Rs.): ");
-    b.medicineFee = readAmount("Enter Medicine Charges (Rs.): ");
-    b.total       = b.consultFee + b.medicineFee;
-
-    paidChoice = readNumber("Payment Status (1 = Paid, 2 = Pending): ");
-    strcpy(b.status, paidChoice == 1 ? "Paid" : "Pending");
-
-    for (i = 0; i < count; i++) {
-        if (bills[i].billId > maxId) maxId = bills[i].billId;
-    }
-    b.billId = maxId + 1;
-
-    bills[count++] = b;
-    saveBills(bills, count);
-
-    printf("\n========== SAGELEAF CLINIC RECEIPT ==========\n");
-    printf("Bill ID          : %d\n", b.billId);
-    printf("Patient ID       : %d\n", b.patientId);
-    printf("Consultation Fee : Rs. %.2f\n", b.consultFee);
-    printf("Medicine Charges : Rs. %.2f\n", b.medicineFee);
-    printf("---------------------------------------------\n");
-    printf("Total Amount     : Rs. %.2f\n", b.total);
-    printf("Payment Status   : %s\n", b.status);
-    printf("=============================================\n");
+    b.id = 9001 + bCount;
+    printf("Appointment ID: "); scanf("%d", &b.apptId);
+    printf("Patient ID: "); scanf("%d", &b.patId);
+    printf("Consultation Fee: "); scanf("%d", &b.consult);
+    printf("Medicine Charges: "); scanf("%d", &b.med);
+    b.total = b.consult + b.med;
+    strcpy(b.status, "Unpaid");
+    bills[bCount++] = b;
+    saveAll();
+    printf("Bill #%d Created! Total: Rs. %d\n", b.id, b.total);
 }
 
-void viewBills(void) {
-    struct Bill bills[MAX_RECORDS];
-    int count = loadBills(bills);
-    int i;
-
-    printf("\n--- All Billing Records ---\n");
-    if (count == 0) {
-        printf("No bills recorded yet.\n");
-        return;
-    }
-
-    printf("%-8s %-10s %-11s %-11s %-11s %s\n", "BillID", "PatientID", "Consult", "Medicine", "Total(Rs)", "Status");
-    printf("-----------------------------------------------------------------\n");
-    for (i = 0; i < count; i++) {
-        printf("%-8d %-10d %-11.2f %-11.2f %-11.2f %s\n",
-               bills[i].billId, bills[i].patientId,
-               bills[i].consultFee, bills[i].medicineFee,
-               bills[i].total, bills[i].status);
-    }
-}
-
-void clinicMenu(struct User *currentUser) {
-    int choice;
-
+void dashboard(struct User cur) {
+    int ch, id, i;
     while (1) {
-        printf("\n=============================================\n");
-        printf("   SAGELEAF CLINIC  (%s - %s)\n", currentUser->fullName, currentUser->role);
-        printf("=============================================\n");
-        printf("  1. Add New Patient\n");
-        printf("  2. View All Patients\n");
-        printf("  3. Search Patient by ID\n");
-        printf("  4. View Doctors & Availability\n");
-        printf("  5. Book Appointment\n");
-        printf("  6. View / Reschedule / Cancel Appointment\n");
-        printf("  7. Generate Bill & Receipt\n");
-        printf("  8. View All Bills\n");
-        printf("  0. Logout\n");
-        printf("---------------------------------------------\n");
+        printf("\n--- %s PORTAL (%s) ---\n", cur.role, cur.username);
+        printf("1. View Records & Refresh index.html\n");
+        if (strcmp(cur.role, "Admin") == 0) printf("2. Add Patient  3. Add Doctor  4. Book Appt  5. Generate Bill  6. Pay Bill\n");
+        else if (strcmp(cur.role, "Doctor") == 0) printf("2. Toggle My Availability  3. Mark Appt Completed\n");
+        else if (strcmp(cur.role, "Nurse") == 0) printf("2. Add Patient  3. Book Appt  4. Generate Bill  5. Pay Bill\n");
+        else printf("2. Book Appointment  3. Pay My Bill\n");
+        printf("0. Logout\nChoice: ");
+        scanf("%d", &ch);
 
-        choice = readNumber("Enter choice (0-8): ");
-
-        switch (choice) {
-            case 1: addPatient(); break;
-            case 2: viewPatients(); break;
-            case 3: searchPatientById(); break;
-            case 4: manageDoctors(); break;
-            case 5: bookAppointment(); break;
-            case 6: manageAppointments(); break;
-            case 7: generateBill(); break;
-            case 8: viewBills(); break;
-            case 0:
-                printf("Logged out.\n");
-                return;
-            default:
-                printf("Invalid choice.\n");
-                break;
+        if (ch == 0) break;
+        if (ch == 1) {
+            generateWebDashboard();
+            printf("index.html updated! Open or refresh index.html in Chrome.\n");
+        } else if (strcmp(cur.role, "Admin") == 0) {
+            if (ch == 2) addPatient();
+            else if (ch == 3) addDoctor();
+            else if (ch == 4) bookAppointment(0);
+            else if (ch == 5) generateBill();
+            else if (ch == 6) {
+                printf("Bill ID to mark Paid: "); scanf("%d", &id);
+                for (i = 0; i < bCount; i++) if (bills[i].id == id) strcpy(bills[i].status, "Paid");
+                saveAll();
+            }
+        } else if (strcmp(cur.role, "Doctor") == 0) {
+            if (ch == 2) {
+                for (i = 0; i < dCount; i++) if (doctors[i].id == cur.linkedId)
+                    strcpy(doctors[i].status, strcmp(doctors[i].status, "Available") == 0 ? "On Leave" : "Available");
+                saveAll(); printf("Availability updated!\n");
+            } else if (ch == 3) {
+                printf("Appt ID to Complete: "); scanf("%d", &id);
+                for (i = 0; i < aCount; i++) if (appts[i].id == id) strcpy(appts[i].status, "Completed");
+                saveAll();
+            }
+        } else if (strcmp(cur.role, "Nurse") == 0) {
+            if (ch == 2) addPatient();
+            else if (ch == 3) bookAppointment(0);
+            else if (ch == 4) generateBill();
+            else if (ch == 5) {
+                printf("Bill ID to mark Paid: "); scanf("%d", &id);
+                for (i = 0; i < bCount; i++) if (bills[i].id == id) strcpy(bills[i].status, "Paid");
+                saveAll();
+            }
+        } else {
+            if (ch == 2) bookAppointment(cur.linkedId);
+            else if (ch == 3) {
+                printf("Your Bill ID to Pay: "); scanf("%d", &id);
+                for (i = 0; i < bCount; i++) if (bills[i].id == id && bills[i].patId == cur.linkedId) strcpy(bills[i].status, "Paid");
+                saveAll();
+            }
         }
     }
 }
 
-int main(void) {
-    struct User currentUser;
-    int choice;
-
-    createSampleDataIfMissing();
+int main() {
+    int choice; char uname[30], pass[30];
+    initDefaults();
+    loadAll();
+    generateWebDashboard();
 
     while (1) {
-        printf("\n=============================================\n");
-        printf("   SAGELEAF CLINIC - WELCOME\n");
-        printf("=============================================\n");
-        printf("  1. Login\n");
-        printf("  2. Register as New Patient\n");
-        printf("  0. Exit\n");
-        printf("---------------------------------------------\n");
-
-        choice = readNumber("Enter choice (0-2): ");
-        switch (choice) {
-            case 1:
-                if (loginUser(&currentUser)) {
-                    clinicMenu(&currentUser);
+        printf("\n=== SAGELEAF CLINIC ===\n1. Login\n2. Register New Patient\n0. Exit\nChoice: ");
+        scanf("%d", &choice);
+        if (choice == 0) break;
+        if (choice == 2) registerPatientAccount();
+        else if (choice == 1) {
+            printf("Username: "); scanf(" %29s", uname);
+            printf("Password: "); scanf(" %29s", pass);
+            int found = 0;
+            for (int i = 0; i < uCount; i++) {
+                if (strcmp(users[i].username, uname) == 0 && strcmp(users[i].password, pass) == 0) {
+                    found = 1; dashboard(users[i]); break;
                 }
-                break;
-            case 2:
-                registerPatientAccount();
-                break;
-            case 0:
-                printf("Goodbye.\n");
-                return 0;
-            default:
-                printf("Invalid choice.\n");
-                break;
+            }
+            if (!found) printf("Invalid login!\n");
         }
     }
-
     return 0;
 }
-
