@@ -2,221 +2,356 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sageleaf Clinic - Management System</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f5ee;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      background-color: #ffffff;
+      border-bottom: 2px solid #cfd8cb;
+      padding: 16px 20px;
+      text-align: center;
+    }
+    .header h1 {
+      color: #4f6f52;
+      margin: 0 0 4px 0;
+      font-size: 26px;
+    }
+    .header p {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: #556657;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    .section {
+      background-color: #ffffff;
+      border: 1px solid #cfd8cb;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .section h2 {
+      color: #4f6f52;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 19px;
+      border-bottom: 1px solid #e2e8de;
+      padding-bottom: 6px;
+    }
+    .note {
+      font-size: 13px;
+      color: #556657;
+      margin: 0 0 10px 0;
+    }
+    .tab-row {
+      margin-bottom: 14px;
+    }
+    .tab-btn, .nav-btn {
+      padding: 7px 14px;
+      margin-right: 5px;
+      background-color: #eef3ec;
+      color: #334435;
+      border: 1px solid #cfd8cb;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .active-tab {
+      background-color: #4f6f52;
+      color: #ffffff;
+      border-color: #3f5b42;
+    }
+    .simple-form {
+      background-color: #f9f8f3;
+      border: 1px solid #e2e8de;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .simple-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+      margin-bottom: 3px;
+      color: #334435;
+    }
+    .simple-form input, .simple-form select {
+      width: 100%;
+      max-width: 350px;
+      padding: 6px 8px;
+      border: 1px solid #bfc9bb;
+      background-color: #ffffff;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .simple-form button, .small-btn {
+      margin-top: 12px;
+      padding: 7px 15px;
+      background-color: #4f6f52;
+      color: #ffffff;
+      border: 1px solid #3f5b42;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .small-btn {
+      margin-top: 0;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #cfd8cb;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .data-table th {
+      background-color: #eef3ec;
+      color: #233026;
+    }
+    .notice-box {
+      background-color: #eef3ec;
+      border: 1px solid #4f6f52;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .msg-ok { color: #3d6b47; font-weight: bold; font-size: 13px; }
+    .msg-error { color: #a64b3c; font-weight: bold; font-size: 13px; }
+    .status-available { color: #3d6b47; font-weight: bold; }
+    .status-pending { color: #9a6b26; font-weight: bold; }
+    .hidden { display: none; }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #556657;
+      padding: 14px;
+      border-top: 1px solid #cfd8cb;
+      background-color: #ffffff;
+    }
+  </style>
 </head>
 <body>
 
-<header class="top-header">
-  <div class="container header-flex">
-    <div>
-      <h1>Sageleaf Clinic</h1>
-      <p class="subtitle">Integrated Healthcare &amp; Patient Management Portal</p>
-    </div>
-    <div id="user-bar" class="hidden">
-      <span id="welcome-text"></span>
-      <button id="logout-btn" class="btn btn-outline">Logout</button>
-    </div>
+<div class="header">
+  <h1>Sageleaf Clinic</h1>
+  <p>Integrated Healthcare &amp; Patient Management Portal</p>
+  <div id="user-bar" class="hidden">
+    <span id="welcome-text" style="font-size: 13px; margin-right: 10px;"></span>
+    <button id="logout-btn" class="nav-btn">Logout</button>
   </div>
-</header>
+</div>
 
-<main class="container">
+<div class="container">
 
-  <!-- LOGIN & REGISTRATION -->
-  <section id="auth-section">
-    <div class="grid-2">
-      <div class="card">
-        <h2>System Login</h2>
-        <p class="muted">Sign in with your clinic username and password.</p>
-        <form id="login-form">
-          <label>Username</label>
-          <input type="text" id="login-username" required placeholder="e.g., admin or aarav">
-          <label>Password</label>
-          <input type="password" id="login-password" required placeholder="Enter password">
-          <button type="submit" class="btn btn-primary full-width">Login</button>
-        </form>
-        <p id="login-msg" class="msg"></p>
-        <div class="demo-box">
-          <strong>Sample Credentials:</strong>
-          <ul>
-            <li><b>Admin:</b> admin / admin123</li>
-            <li><b>Doctor:</b> dr.ananya / doc123</li>
-            <li><b>Nurse:</b> nurse.meera / nurse123</li>
-            <li><b>Patient:</b> aarav / pat123</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>New Patient Registration</h2>
-        <p class="muted">Create a new patient portal account.</p>
-        <form id="register-form">
-          <label>Full Name</label>
-          <input type="text" id="reg-fullname" required placeholder="e.g., Sneha Kulkarni">
-          <label>Username</label>
-          <input type="text" id="reg-username" required placeholder="Choose a username">
-          <label>Password</label>
-          <input type="password" id="reg-password" required placeholder="Create password (min 4 chars)">
-          <div class="grid-2-tight">
-            <div><label>Age</label><input type="number" id="reg-age" min="1" max="120" value="25"></div>
-            <div><label>Gender</label>
-              <select id="reg-gender"><option>Female</option><option>Male</option><option>Other</option></select>
-            </div>
+  <!-- LOGIN & PATIENT REGISTRATION -->
+  <div id="auth-section">
+    <table style="width: 100%; border-collapse: separate; border-spacing: 12px;">
+      <tr>
+        <td style="width: 50%; vertical-align: top;" class="section">
+          <h2>System Login</h2>
+          <p class="note">Sign in with your clinic username and password.</p>
+          <form id="login-form" class="simple-form">
+            <label>Username</label>
+            <input type="text" id="login-username" required placeholder="e.g., admin or aarav">
+            <label>Password</label>
+            <input type="password" id="login-password" required placeholder="Enter password">
+            <button type="submit">Login</button>
+          </form>
+          <p id="login-msg"></p>
+          <div class="notice-box" style="font-size: 13px;">
+            <strong>Sample Credentials (users.txt):</strong><br>
+            Admin: admin / admin123<br>
+            Doctor: dr.ananya / doc123<br>
+            Nurse: nurse.meera / nurse123<br>
+            Patient: aarav / pat123
           </div>
-          <label>Mobile Number</label>
-          <input type="text" id="reg-phone" placeholder="+91 9876543210">
-          <button type="submit" class="btn btn-secondary full-width">Register Patient</button>
-        </form>
-        <p id="register-msg" class="msg"></p>
-      </div>
-    </div>
-  </section>
+        </td>
+
+        <td style="width: 50%; vertical-align: top;" class="section">
+          <h2>New Patient Registration</h2>
+          <p class="note">Register a new patient account (matches main.c).</p>
+          <form id="register-form" class="simple-form">
+            <label>Full Name</label>
+            <input type="text" id="reg-fullname" required placeholder="e.g., Sneha Kulkarni">
+            <label>Username</label>
+            <input type="text" id="reg-username" required placeholder="Choose username">
+            <label>Password</label>
+            <input type="password" id="reg-password" required placeholder="Min 4 characters">
+            <label>Age</label>
+            <input type="number" id="reg-age" min="1" max="120" value="25" required>
+            <label>Gender</label>
+            <select id="reg-gender"><option>Female</option><option>Male</option><option>Other</option></select>
+            <label>Mobile Number (+91 format)</label>
+            <input type="text" id="reg-phone" required placeholder="+91 9876543210">
+            <button type="submit">Register Patient</button>
+          </form>
+          <p id="register-msg"></p>
+        </td>
+      </tr>
+    </table>
+  </div>
 
   <!-- DASHBOARD -->
-  <section id="dashboard-section" class="hidden">
-    <nav class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tab-overview', this)">Overview</button>
+  <div id="dashboard-section" class="hidden">
+    <div class="tab-row">
+      <button class="tab-btn active-tab" onclick="switchTab('tab-overview', this)">Overview</button>
       <button class="tab-btn" id="nav-patients" onclick="switchTab('tab-patients', this)">Patients</button>
-      <button class="tab-btn" onclick="switchTab('tab-doctors" onclick="switchTab('tab-doctors', this)">Doctors</button>
+      <button class="tab-btn" onclick="switchTab('tab-doctors', this)">Doctors</button>
       <button class="tab-btn" onclick="switchTab('tab-appointments', this)">Appointments</button>
       <button class="tab-btn" onclick="switchTab('tab-billing', this)">Billing</button>
       <button class="tab-btn" id="nav-admin" onclick="switchTab('tab-admin', this)">Users &amp; Reset</button>
-    </nav>
+    </div>
 
     <!-- OVERVIEW -->
-    <div id="tab-overview" class="tab-panel">
-      <div class="card">
-        <h2>Clinic Overview</h2>
-        <p id="role-summary" class="muted"></p>
-        <div class="stats-grid">
-          <div class="stat-box"><span class="stat-label">Total Patients</span><strong id="stat-patients">0</strong></div>
-          <div class="stat-box"><span class="stat-label">Registered Doctors</span><strong id="stat-doctors">0</strong></div>
-          <div class="stat-box"><span class="stat-label">Appointments</span><strong id="stat-appointments">0</strong></div>
-          <div class="stat-box"><span class="stat-label">Paid Revenue</span><strong id="stat-revenue">Rs. 0</strong></div>
-        </div>
-      </div>
+    <div id="tab-overview" class="tab-panel section">
+      <h2>Clinic Overview</h2>
+      <div id="role-summary" class="notice-box"></div>
+      <table class="data-table">
+        <tr>
+          <th>Total Patients</th>
+          <th>Registered Doctors</th>
+          <th>Appointments</th>
+          <th>Paid Revenue</th>
+        </tr>
+        <tr>
+          <td id="stat-patients">0</td>
+          <td id="stat-doctors">0</td>
+          <td id="stat-appointments">0</td>
+          <td id="stat-revenue">Rs. 0</td>
+        </tr>
+      </table>
     </div>
 
     <!-- PATIENTS -->
-    <div id="tab-patients" class="tab-panel hidden">
-      <div class="card" id="add-patient-card">
+    <div id="tab-patients" class="tab-panel section hidden">
+      <div id="add-patient-card">
         <h2>Register Walk-in Patient</h2>
-        <form id="add-patient-form" class="form-row">
+        <form id="add-patient-form" class="simple-form">
+          <label>Full Name</label>
           <input type="text" id="pat-name" required placeholder="Patient Full Name">
+          <label>Age</label>
           <input type="number" id="pat-age" required min="1" max="120" placeholder="Age">
+          <label>Gender</label>
           <select id="pat-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+          <label>Mobile Number</label>
           <input type="text" id="pat-phone" required placeholder="+91 9876543210">
-          <button type="submit" class="btn btn-primary">Add Patient</button>
+          <button type="submit">Add Patient</button>
         </form>
-        <p id="patient-msg" class="msg"></p>
+        <p id="patient-msg"></p>
       </div>
-      <div class="card">
-        <div class="card-header-flex">
-          <h2>Patient Records</h2>
-          <input type="text" id="patient-search" class="search-input" onkeyup="renderAll()" placeholder="Search name or ID...">
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Full Name</th><th>Age</th><th>Gender</th><th>Mobile Number</th></tr></thead>
-            <tbody id="patients-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+
+      <h2>Patient Records (patients.txt)</h2>
+      <input type="text" id="patient-search" onkeyup="renderAll()" placeholder="Search by name or ID..." style="padding: 6px; width: 240px; border: 1px solid #bfc9bb;">
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Full Name</th><th>Age</th><th>Gender</th><th>Mobile Number</th></tr></thead>
+        <tbody id="patients-tbody"></tbody>
+      </table>
     </div>
 
     <!-- DOCTORS -->
-    <div id="tab-doctors" class="tab-panel hidden">
-      <div class="card" id="add-doctor-card">
+    <div id="tab-doctors" class="tab-panel section hidden">
+      <div id="add-doctor-card">
         <h2>Add Clinic Doctor</h2>
-        <form id="add-doctor-form" class="form-row">
-          <input type="text" id="doc-name" required placeholder="Doctor Name">
+        <form id="add-doctor-form" class="simple-form">
+          <label>Doctor Name</label>
+          <input type="text" id="doc-name" required placeholder="Dr. Full Name">
+          <label>Specialization</label>
           <input type="text" id="doc-spec" required placeholder="Specialization">
-          <input type="number" id="doc-fee" required min="100" placeholder="Fee (INR)">
-          <input type="text" id="doc-schedule" required placeholder="Schedule">
-          <button type="submit" class="btn btn-primary">Add Doctor</button>
+          <label>Consultation Fee (INR)</label>
+          <input type="number" id="doc-fee" required min="100" placeholder="Fee">
+          <label>Schedule</label>
+          <input type="text" id="doc-schedule" required placeholder="e.g., Mon-Sat 09:00-17:00">
+          <button type="submit">Add Doctor</button>
         </form>
-        <p id="doctor-msg" class="msg"></p>
+        <p id="doctor-msg"></p>
       </div>
-      <div class="card">
-        <h2>Doctor Directory</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Doctor Name</th><th>Specialization</th><th>Fee</th><th>Schedule</th><th>Status</th><th id="doc-action-th">Action</th></tr></thead>
-            <tbody id="doctors-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+
+      <h2>Doctor Directory (doctors.txt)</h2>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Doctor Name</th><th>Specialization</th><th>Fee</th><th>Schedule</th><th>Status</th><th id="doc-action-th">Action</th></tr></thead>
+        <tbody id="doctors-tbody"></tbody>
+      </table>
     </div>
 
     <!-- APPOINTMENTS -->
-    <div id="tab-appointments" class="tab-panel hidden">
-      <div class="card" id="book-appt-card">
+    <div id="tab-appointments" class="tab-panel section hidden">
+      <div id="book-appt-card">
         <h2>Schedule Appointment</h2>
-        <form id="book-appt-form" class="form-row">
-          <div id="appt-patient-wrapper"><label>Select Patient</label><select id="appt-patient"></select></div>
-          <div><label>Select Doctor</label><select id="appt-doctor"></select></div>
-          <div><label>Date</label><input type="date" id="appt-date" value="2025-05-15" required></div>
-          <div><label>Time</label><input type="time" id="appt-time" value="10:30" required></div>
-          <div class="align-end"><button type="submit" class="btn btn-primary">Book Appointment</button></div>
+        <form id="book-appt-form" class="simple-form">
+          <div id="appt-patient-wrapper">
+            <label>Select Patient</label>
+            <select id="appt-patient"></select>
+          </div>
+          <label>Select Doctor</label>
+          <select id="appt-doctor"></select>
+          <label>Date</label>
+          <input type="date" id="appt-date" value="2025-05-15" required>
+          <label>Time</label>
+          <input type="time" id="appt-time" value="10:30" required>
+          <button type="submit">Book Appointment</button>
         </form>
-        <p id="appt-msg" class="msg"></p>
+        <p id="appt-msg"></p>
       </div>
-      <div class="card">
-        <h2>Appointments</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="appointments-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+
+      <h2>Appointments (appointments.txt)</h2>
+      <table class="data-table">
+        <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="appointments-tbody"></tbody>
+      </table>
     </div>
 
     <!-- BILLING -->
-    <div id="tab-billing" class="tab-panel hidden">
-      <div class="card" id="create-bill-card">
+    <div id="tab-billing" class="tab-panel section hidden">
+      <div id="create-bill-card">
         <h2>Generate Patient Bill</h2>
-        <form id="create-bill-form" class="form-row">
-          <div><label>Appointment</label><select id="bill-appt"></select></div>
-          <div><label>Consultation (INR)</label><input type="number" id="bill-consult" required min="0" value="500"></div>
-          <div><label>Medicines (INR)</label><input type="number" id="bill-med" required min="0" value="250"></div>
-          <div class="align-end"><button type="submit" class="btn btn-primary">Generate Bill</button></div>
+        <form id="create-bill-form" class="simple-form">
+          <label>Select Appointment</label>
+          <select id="bill-appt"></select>
+          <label>Consultation Fee (INR)</label>
+          <input type="number" id="bill-consult" required min="0" value="500">
+          <label>Medicine Charges (INR)</label>
+          <input type="number" id="bill-med" required min="0" value="250">
+          <button type="submit">Generate Bill</button>
         </form>
-        <p id="bill-msg" class="msg"></p>
+        <p id="bill-msg"></p>
       </div>
-      <div class="card">
-        <h2>Billing Records</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Bill ID</th><th>Appt ID</th><th>Patient</th><th>Consult</th><th>Meds</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="bills-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+
+      <h2>Billing Records (bills.txt)</h2>
+      <table class="data-table">
+        <thead><tr><th>Bill ID</th><th>Appt ID</th><th>Patient</th><th>Consult</th><th>Meds</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="bills-tbody"></tbody>
+      </table>
     </div>
 
     <!-- ADMIN USERS & RESET -->
-    <div id="tab-admin" class="tab-panel hidden">
-      <div class="card">
-        <h2>System Users (users.txt)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Username</th><th>Role</th><th>Linked ID</th></tr></thead>
-            <tbody id="users-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Reset Demo Data</h2>
-        <button id="reset-demo-btn" class="btn btn-danger">Reset All Clinic Data</button>
-        <p id="reset-msg" class="msg"></p>
-      </div>
+    <div id="tab-admin" class="tab-panel section hidden">
+      <h2>System Users (users.txt)</h2>
+      <table class="data-table">
+        <thead><tr><th>Username</th><th>Role</th><th>Linked ID</th></tr></thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+      <br>
+      <button id="reset-demo-btn" class="nav-btn" style="background-color: #a64b3c; color: #ffffff;">Reset All Clinic Data</button>
+      <p id="reset-msg"></p>
     </div>
-  </section>
-</main>
+  </div>
+</div>
 
-<footer class="footer"><p>Sageleaf Clinic Management System &bull; 1st Year C &amp; Web Micro-Project</p></footer>
+<div class="footer">
+  Sageleaf Clinic Management System &bull; 1st Year C &amp; Web Micro-Project
+</div>
 
 <script>
 var DEFAULT_DATA = {
@@ -233,8 +368,9 @@ var DEFAULT_DATA = {
     { id: "1003", name: "Rohan Patil", age: 46, gender: "Male", phone: "+91 9765420811" }
   ],
   doctors: [
-    { id: "101", name: "Dr. Ananya Kulkarni", spec: "Ayurvedic Medicine", fee: 500, sched: "Mon-Sat 09:00-17:00", status: "Available" },
-    { id: "102", name: "Dr. Rajesh Deshmukh", spec: "Internal Medicine", fee: 600, sched: "Mon-Sat 10:00-18:00", status: "Available" }
+    { id: "101", name: "Dr. Ananya Kulkarni", spec: "Ayurvedic General Medicine", fee: 500, sched: "Mon-Sat 09:00-17:00", status: "Available" },
+    { id: "102", name: "Dr. Rajesh Deshmukh", spec: "Internal Medicine", fee: 600, sched: "Mon-Sat 10:00-18:00", status: "Available" },
+    { id: "103", name: "Dr. Vikram Joshi", spec: "Herbal Dermatology", fee: 550, sched: "Mon-Fri 09:30-16:30", status: "Available" }
   ],
   appointments: [
     { id: "5001", patId: "1001", docId: "101", date: "2025-05-12", time: "10:00", status: "Scheduled" },
@@ -250,7 +386,7 @@ var db = JSON.parse(localStorage.getItem("sageleaf_db")) || JSON.parse(JSON.stri
 var user = null;
 
 function save() { localStorage.setItem("sageleaf_db", JSON.stringify(db)); }
-function msg(id, text, err) { var e = document.getElementById(id); e.textContent = text; e.className = err ? "msg error" : "msg success"; }
+function msg(id, text, err) { var e = document.getElementById(id); e.textContent = text; e.className = err ? "msg-error" : "msg-ok"; }
 function validPhone(p) { p = p.trim(); return p.indexOf("+91 ") === 0 && p.length === 14; }
 function getName(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name; return "#" + id; }
 
@@ -264,7 +400,7 @@ document.getElementById("login-form").onsubmit = function(e) {
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("user-bar").classList.remove("hidden");
-      document.getElementById("welcome-text").textContent = user.u + " (" + user.role + ")";
+      document.getElementById("welcome-text").textContent = "Logged in: " + user.u + " (" + user.role + ")";
       setupRole(); renderAll(); return;
     }
   }
@@ -305,15 +441,15 @@ function setupRole() {
   document.getElementById("book-appt-card").classList.toggle("hidden", r === "Doctor");
   document.getElementById("appt-patient-wrapper").classList.toggle("hidden", r === "Patient");
   document.getElementById("create-bill-card").classList.toggle("hidden", r !== "Admin" && r !== "Nurse");
-  document.getElementById("role-summary").textContent = "Logged in as " + r + " (ID: " + user.id + ")";
+  document.getElementById("role-summary").textContent = "Welcome " + user.u + " | Role: " + r + " | Linked ID: " + user.id;
 }
 
 function switchTab(id, btn) {
   var tabs = document.querySelectorAll(".tab-panel"), btns = document.querySelectorAll(".tab-btn");
   for (var i = 0; i < tabs.length; i++) tabs[i].classList.add("hidden");
-  for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active-tab");
   document.getElementById(id).classList.remove("hidden");
-  btn.classList.add("active");
+  btn.classList.add("active-tab");
 }
 
 function renderAll() {
@@ -340,8 +476,9 @@ function renderAll() {
   for (var j = 0; j < db.doctors.length; j++) {
     var dc = db.doctors[j];
     if (dc.status === "Available") dOpt += "<option value='" + dc.id + "'>" + dc.name + " (Rs. " + dc.fee + ")</option>";
-    var act = (user.role === "Admin" || user.role === "Doctor") ? "<td><button class='btn btn-small' onclick='toggleDoc(" + j + ")'>Toggle</button></td>" : "";
-    dHtml += "<tr><td>" + dc.id + "</td><td>" + dc.name + "</td><td>" + dc.spec + "</td><td>Rs. " + dc.fee + "</td><td>" + dc.sched + "</td><td><span class='badge " + (dc.status === "Available" ? "badge-green" : "badge-gray") + "'>" + dc.status + "</span></td>" + act + "</tr>";
+    var act = (user.role === "Admin" || user.role === "Doctor") ? "<td><button class='small-btn' onclick='toggleDoc(" + j + ")'>Toggle</button></td>" : "";
+    var stClass = dc.status === "Available" ? "status-available" : "status-pending";
+    dHtml += "<tr><td>" + dc.id + "</td><td>" + dc.name + "</td><td>" + dc.spec + "</td><td>Rs. " + dc.fee + "</td><td>" + dc.sched + "</td><td class='" + stClass + "'>" + dc.status + "</td>" + act + "</tr>";
   }
   document.getElementById("doctors-tbody").innerHTML = dHtml;
   document.getElementById("appt-doctor").innerHTML = dOpt;
@@ -351,8 +488,8 @@ function renderAll() {
     var ap = db.appointments[k];
     if (ap.status !== "Cancelled") aOpt += "<option value='" + ap.id + "|" + ap.patId + "'>Appt #" + ap.id + " - " + getName(db.patients, ap.patId) + "</option>";
     if (user.role === "Patient" && ap.patId !== user.id) continue;
-    var aBtn = ap.status === "Scheduled" ? "<button class='btn btn-small' onclick='setAppt(" + k + ")'>" + (user.role === "Doctor" || user.role === "Admin" ? "Complete" : "Cancel") + "</button>" : "-";
-    aHtml += "<tr><td>" + ap.id + "</td><td>" + getName(db.patients, ap.patId) + "</td><td>" + getName(db.doctors, ap.docId) + "</td><td>" + ap.date + "</td><td>" + ap.time + "</td><td><span class='badge badge-blue'>" + ap.status + "</span></td><td>" + aBtn + "</td></tr>";
+    var aBtn = ap.status === "Scheduled" ? "<button class='small-btn' onclick='setAppt(" + k + ")'>" + (user.role === "Doctor" || user.role === "Admin" ? "Complete" : "Cancel") + "</button>" : "-";
+    aHtml += "<tr><td>" + ap.id + "</td><td>" + getName(db.patients, ap.patId) + "</td><td>" + getName(db.doctors, ap.docId) + "</td><td>" + ap.date + "</td><td>" + ap.time + "</td><td>" + ap.status + "</td><td>" + aBtn + "</td></tr>";
   }
   document.getElementById("appointments-tbody").innerHTML = aHtml;
   document.getElementById("bill-appt").innerHTML = aOpt;
@@ -361,8 +498,9 @@ function renderAll() {
   for (var m = 0; m < db.bills.length; m++) {
     var bl = db.bills[m];
     if (user.role === "Patient" && bl.patId !== user.id) continue;
-    var bBtn = bl.status === "Unpaid" ? "<button class='btn btn-small' onclick='payBill(" + m + ")'>Pay Now</button>" : "Settled";
-    bHtml += "<tr><td>" + bl.id + "</td><td>" + bl.apptId + "</td><td>" + getName(db.patients, bl.patId) + "</td><td>Rs. " + bl.consult + "</td><td>Rs. " + bl.med + "</td><td><b>Rs. " + bl.total + "</b></td><td><span class='badge " + (bl.status === "Paid" ? "badge-green" : "badge-amber") + "'>" + bl.status + "</span></td><td>" + bBtn + "</td></tr>";
+    var bBtn = bl.status === "Unpaid" ? "<button class='small-btn' onclick='payBill(" + m + ")'>Pay Now</button>" : "Settled";
+    var bClass = bl.status === "Paid" ? "status-available" : "status-pending";
+    bHtml += "<tr><td>" + bl.id + "</td><td>" + bl.apptId + "</td><td>" + getName(db.patients, bl.patId) + "</td><td>Rs. " + bl.consult + "</td><td>Rs. " + bl.med + "</td><td><b>Rs. " + bl.total + "</b></td><td class='" + bClass + "'>" + bl.status + "</td><td>" + bBtn + "</td></tr>";
   }
   document.getElementById("bills-tbody").innerHTML = bHtml;
 
