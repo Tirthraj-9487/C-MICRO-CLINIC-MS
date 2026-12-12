@@ -24,7 +24,8 @@
     .btn:hover { background-color: #3f5b42; }
     .btn-outline { padding: 5px 12px; background-color: #eef3ec; color: #334435; border: 1px solid #bfc9bb; font-size: 13px; cursor: pointer; margin-left: 8px; }
     .btn-danger { padding: 8px 16px; background-color: #a64b3c; color: #ffffff; border: 1px solid #873a2d; font-size: 14px; cursor: pointer; }
-    .btn-sm { padding: 4px 9px; background-color: #4f6f52; color: #ffffff; border: 1px solid #3f5b42; font-size: 12px; cursor: pointer; }
+    .btn-sm { padding: 4px 9px; background-color: #4f6f52; color: #ffffff; border: 1px solid #3f5b42; font-size: 12px; cursor: pointer; margin-right: 4px; }
+    .btn-sm-red { padding: 4px 9px; background-color: #a64b3c; color: #ffffff; border: 1px solid #873a2d; font-size: 12px; cursor: pointer; }
     .full-width { width: 100%; }
     .tabs { margin-bottom: 14px; }
     .tab-btn { padding: 7px 14px; margin-right: 5px; margin-bottom: 5px; background-color: #eef3ec; color: #334435; border: 1px solid #cfd8cb; font-size: 13px; cursor: pointer; }
@@ -37,6 +38,7 @@
     .stat-label { display: block; font-size: 12px; color: #556657; margin-bottom: 4px; }
     .stat-table strong { font-size: 18px; color: #233026; }
     .notice-box { background-color: #eef3ec; border: 1px solid #4f6f52; padding: 10px 14px; font-size: 14px; color: #233026; }
+    .request-box { background-color: #fdf8ee; border: 1px solid #d4b46a; padding: 14px; margin-top: 12px; }
     .demo-box { background-color: #f9f8f3; border: 1px solid #e2e8de; padding: 10px 14px; margin-top: 14px; font-size: 13px; }
     .demo-box ul { margin: 6px 0 0 18px; padding: 0; }
     .msg { margin-top: 10px; font-size: 13px; font-weight: bold; }
@@ -48,7 +50,6 @@
   </style>
 </head>
 <body>
-
 <header class="top-header">
   <div class="container" style="margin: 0 auto;">
     <table class="header-table">
@@ -65,10 +66,7 @@
     </table>
   </div>
 </header>
-
 <main class="container">
-
-  <!-- LOGIN & PATIENT REGISTRATION -->
   <section id="auth-section">
     <table class="layout-table">
       <tr>
@@ -85,12 +83,12 @@
             </form>
             <p id="login-msg" class="msg"></p>
             <div class="demo-box">
-              <strong>Sample Credentials:</strong>
+              <strong>Sample Credentials (All 4 Roles):</strong>
               <ul>
                 <li><b>Admin:</b> admin / admin123</li>
-                <li><b>Doctor:</b> dr.ananya / doc123</li>
-                <li><b>Nurse:</b> nurse.meera / nurse123</li>
-                <li><b>Patient:</b> aarav / pat123</li>
+                <li><b>Doctors:</b> dr.ananya / doc123 &nbsp;|&nbsp; dr.rajesh / doc123 &nbsp;|&nbsp; dr.vikram / doc123</li>
+                <li><b>Nurses:</b> nurse.meera / nurse123 &nbsp;|&nbsp; nurse.sneha / nurse123</li>
+                <li><b>Patient:</b> aarav / pat123 (or register new)</li>
               </ul>
             </div>
           </div>
@@ -125,24 +123,20 @@
       </tr>
     </table>
   </section>
-
-  <!-- DASHBOARD -->
   <section id="dashboard-section" class="hidden">
     <nav class="tabs">
       <button class="tab-btn active" onclick="switchTab('tab-overview', this)">Overview</button>
       <button class="tab-btn" id="nav-patients" onclick="switchTab('tab-patients', this)">Patients</button>
       <button class="tab-btn" onclick="switchTab('tab-doctors', this)">Doctors</button>
       <button class="tab-btn" onclick="switchTab('tab-appointments', this)">Appointments</button>
+      <button class="tab-btn" id="nav-nurse-duty" onclick="switchTab('tab-nurse-duty', this)">Attendance &amp; Leave</button>
       <button class="tab-btn" id="nav-billing" onclick="switchTab('tab-billing', this)">Billing</button>
-      <button class="tab-btn" id="nav-admin" onclick="switchTab('tab-admin', this)">Staff &amp; Reset</button>
+      <button class="tab-btn" id="nav-admin" onclick="switchTab('tab-admin', this)">Staff &amp; Approvals</button>
     </nav>
-
-    <!-- OVERVIEW -->
     <div id="tab-overview" class="tab-panel">
       <div class="card">
         <h2>Clinic Overview</h2>
         <div id="role-summary" class="notice-box"></div>
-        <!-- Stats hidden for Patients; Revenue hidden for Doctors & Nurses -->
         <table class="stat-table" id="clinic-stats-table">
           <tr>
             <td><span class="stat-label">Total Patients</span><strong id="stat-patients">0</strong></td>
@@ -153,8 +147,6 @@
         </table>
       </div>
     </div>
-
-    <!-- PATIENTS -->
     <div id="tab-patients" class="tab-panel hidden">
       <div class="card" id="add-patient-card">
         <h2>Register Walk-in Patient</h2>
@@ -171,7 +163,6 @@
         </form>
         <p id="patient-msg" class="msg"></p>
       </div>
-
       <div class="card">
         <h2>Patient Records (patients.txt)</h2>
         <input type="text" id="patient-search" class="search-input" onkeyup="renderAll()" placeholder="Search by name or ID...">
@@ -181,8 +172,6 @@
         </table>
       </div>
     </div>
-
-    <!-- DOCTORS -->
     <div id="tab-doctors" class="tab-panel hidden">
       <div class="card" id="add-doctor-card">
         <h2>Add Clinic Doctor (Admin Only)</h2>
@@ -199,17 +188,23 @@
         </form>
         <p id="doctor-msg" class="msg"></p>
       </div>
-
+      <div class="card request-box hidden" id="doc-leave-box">
+        <h3>Request Leave (Requires Admin Approval)</h3>
+        <form id="doc-leave-form">
+          <label>Reason for Leave</label>
+          <input type="text" id="doc-leave-reason" required placeholder="e.g., Medical conference / Personal emergency">
+          <button type="submit" class="btn">Submit Leave Request to Admin</button>
+          <button type="button" class="btn-outline" onclick="document.getElementById('doc-leave-box').classList.add('hidden')">Close</button>
+        </form>
+      </div>
       <div class="card">
         <h2>Doctor Directory (doctors.txt)</h2>
         <table class="data-table">
-          <thead><tr><th>ID</th><th>Doctor Name</th><th>Specialization</th><th>Fee</th><th>Schedule</th><th>Status</th><th id="doc-action-th">Action</th></tr></thead>
+          <thead><tr><th>ID</th><th>Doctor Name</th><th>Specialization</th><th>Fee</th><th>Schedule</th><th>Status / Leave Note</th><th id="doc-action-th">Action</th></tr></thead>
           <tbody id="doctors-tbody"></tbody>
         </table>
       </div>
     </div>
-
-    <!-- APPOINTMENTS -->
     <div id="tab-appointments" class="tab-panel hidden">
       <div class="card" id="book-appt-card">
         <h2>Schedule Appointment</h2>
@@ -227,19 +222,62 @@
         <p id="appt-msg" class="msg"></p>
       </div>
 
+      <!-- CANCELLATION REQUEST BOX (FOR PATIENT & NURSE) -->
+      <div class="card request-box hidden" id="cancel-request-box">
+        <h3>Request Appointment Cancellation (Admin Approval Required)</h3>
+        <p class="muted" id="cancel-req-label">Enter reason for cancellation below.</p>
+        <form id="cancel-request-form">
+          <input type="hidden" id="cancel-appt-index">
+          <label>Reason / Comment for Admin</label>
+          <input type="text" id="cancel-reason-input" required placeholder="e.g., Patient requested reschedule / Doctor unavailable">
+          <button type="submit" class="btn">Submit Request to Admin</button>
+          <button type="button" class="btn-outline" onclick="closeCancelBox()">Close</button>
+        </form>
+      </div>
+
       <div class="card">
         <h2>Appointments (appointments.txt)</h2>
         <table class="data-table">
-          <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Reason / Remarks</th><th>Action</th></tr></thead>
           <tbody id="appointments-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- BILLING -->
+    <!-- NURSE ATTENDANCE & LEAVE TAB -->
+    <div id="tab-nurse-duty" class="tab-panel hidden">
+      <div class="card">
+        <h2>Nurse Shift Attendance &amp; Leave Request</h2>
+        <p class="muted">Mark your daily shift attendance or submit a leave request for Admin approval.</p>
+        <div id="nurse-my-status" class="notice-box" style="margin-bottom: 12px;"></div>
+        <button type="button" class="btn" onclick="markNurseAttendance('Present (On Duty)')">Mark Today Present</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('nurse-leave-box').classList.remove('hidden')">Request Leave</button>
+        <p id="nurse-duty-msg" class="msg"></p>
+
+        <div class="request-box hidden" id="nurse-leave-box">
+          <h3>Submit Nurse Leave Request</h3>
+          <form id="nurse-leave-form">
+            <label>Leave Date &amp; Reason</label>
+            <input type="text" id="nurse-leave-reason" required placeholder="e.g., 2025-05-18 - Family function">
+            <button type="submit" class="btn">Send Leave Request</button>
+            <button type="button" class="btn-outline" onclick="document.getElementById('nurse-leave-box').classList.add('hidden')">Close</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nursing Shift Roster &amp; Attendance Log</h2>
+        <table class="data-table">
+          <thead><tr><th>Nurse ID</th><th>Nurse Name</th><th>Shift</th><th>Attendance / Leave Status</th></tr></thead>
+          <tbody id="nurse-roster-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BILLING (ADMIN ONLY) -->
     <div id="tab-billing" class="tab-panel hidden">
       <div class="card" id="create-bill-card">
-        <h2>Generate Patient Bill</h2>
+        <h2>Generate Patient Bill (Admin Only)</h2>
         <form id="create-bill-form">
           <table class="layout-table" style="border-spacing: 8px;">
             <tr>
@@ -262,10 +300,10 @@
       </div>
     </div>
 
-    <!-- ADMIN STAFF (NURSES & USERS) & RESET -->
+    <!-- ADMIN STAFF & LEAVE APPROVALS -->
     <div id="tab-admin" class="tab-panel hidden">
       <div class="card">
-        <h2>Add Clinic Nurse (Admin Only)</h2>
+        <h2>Nursing Staff &amp; Leave Approvals (Admin Only)</h2>
         <form id="add-nurse-form">
           <table class="layout-table" style="border-spacing: 8px;">
             <tr>
@@ -279,9 +317,9 @@
         </form>
         <p id="nurse-msg" class="msg"></p>
 
-        <h3>Nursing Staff Directory</h3>
+        <h3>Nurse Attendance &amp; Leave Requests</h3>
         <table class="data-table">
-          <thead><tr><th>Nurse ID</th><th>Nurse Name</th><th>Username</th><th>Shift</th><th>Status</th></tr></thead>
+          <thead><tr><th>Nurse ID</th><th>Nurse Name</th><th>Username</th><th>Shift</th><th>Status / Leave Reason</th><th>Admin Action</th></tr></thead>
           <tbody id="nurses-tbody"></tbody>
         </table>
       </div>
@@ -296,15 +334,13 @@
 
       <div class="card">
         <h2>Reset Demo Data</h2>
-        <p class="muted">Restore default clinic records before starting your presentation.</p>
         <button id="reset-demo-btn" class="btn-danger">Reset All Clinic Data</button>
         <p id="reset-msg" class="msg"></p>
       </div>
     </div>
   </section>
 </main>
-
-<footer class="footer"><p>Sageleaf Clinic Management System &bull; 1st Year C &amp; Web Micro-Project</p></footer>
+<footer class="footer"><p>Sageleaf Clinic Management System</p></footer>
 
 <script>
 var DEFAULT_DATA = {
@@ -314,6 +350,7 @@ var DEFAULT_DATA = {
     { u: "dr.rajesh", p: "doc123", role: "Doctor", id: "102" },
     { u: "dr.vikram", p: "doc123", role: "Doctor", id: "103" },
     { u: "nurse.meera", p: "nurse123", role: "Nurse", id: "201" },
+    { u: "nurse.sneha", p: "nurse123", role: "Nurse", id: "202" },
     { u: "aarav", p: "pat123", role: "Patient", id: "1001" }
   ],
   patients: [
@@ -322,31 +359,29 @@ var DEFAULT_DATA = {
     { id: "1003", name: "Rohan Patil", age: 46, gender: "Male", phone: "+91 9765420811" }
   ],
   doctors: [
-    { id: "101", name: "Dr. Ananya Kulkarni", spec: "Ayurvedic General Medicine", fee: 500, sched: "Mon-Sat 09:00-17:00", status: "Available" },
-    { id: "102", name: "Dr. Rajesh Deshmukh", spec: "Internal Medicine", fee: 600, sched: "Mon-Sat 10:00-18:00", status: "Available" },
-    { id: "103", name: "Dr. Vikram Joshi", spec: "Herbal Dermatology", fee: 550, sched: "Mon-Fri 09:30-16:30", status: "Available" }
+    { id: "101", name: "Dr. Ananya Kulkarni", spec: "Ayurvedic General Medicine", fee: 500, sched: "Mon-Sat 09:00-17:00", status: "Available", note: "-" },
+    { id: "102", name: "Dr. Rajesh Deshmukh", spec: "Internal Medicine", fee: 600, sched: "Mon-Sat 10:00-18:00", status: "Available", note: "-" },
+    { id: "103", name: "Dr. Vikram Joshi", spec: "Herbal Dermatology", fee: 550, sched: "Mon-Fri 09:30-16:30", status: "Available", note: "-" }
   ],
   nurses: [
-    { id: "201", name: "Nurse Meera Sawant", user: "nurse.meera", shift: "Morning 08:00-16:00", status: "On Duty" }
+    { id: "201", name: "Nurse Meera Sawant", user: "nurse.meera", shift: "Morning 08:00-16:00", status: "Present (On Duty)", note: "-" },
+    { id: "202", name: "Nurse Sneha Jadhav", user: "nurse.sneha", shift: "Evening 14:00-22:00", status: "Present (On Duty)", note: "-" }
   ],
   appointments: [
-    { id: "5001", patId: "1001", docId: "101", date: "2025-05-12", time: "10:00", status: "Scheduled" },
-    { id: "5002", patId: "1002", docId: "102", date: "2025-05-12", time: "11:30", status: "Completed" }
+    { id: "5001", patId: "1001", docId: "101", date: "2025-05-12", time: "10:00", status: "Scheduled", reason: "-" },
+    { id: "5002", patId: "1002", docId: "102", date: "2025-05-12", time: "11:30", status: "Completed", reason: "-" }
   ],
   bills: [
     { id: "9001", apptId: "5002", patId: "1002", consult: 600, med: 350, total: 950, status: "Paid" },
     { id: "9002", apptId: "5001", patId: "1001", consult: 500, med: 200, total: 700, status: "Unpaid" }
   ]
 };
-
-var db = JSON.parse(localStorage.getItem("sageleaf_db_v2")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+var db = JSON.parse(localStorage.getItem("sageleaf_db_v4")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
 var user = null;
-
-function save() { localStorage.setItem("sageleaf_db_v2", JSON.stringify(db)); }
+function save() { localStorage.setItem("sageleaf_db_v4", JSON.stringify(db)); }
 function msg(id, text, err) { var e = document.getElementById(id); e.textContent = text; e.className = err ? "msg error" : "msg ok"; }
 function validPhone(p) { p = p.trim(); return p.indexOf("+91 ") === 0 && p.length === 14; }
 function getName(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name; return "#" + id; }
-
 document.getElementById("login-form").onsubmit = function(e) {
   e.preventDefault();
   var u = document.getElementById("login-username").value.trim();
@@ -358,12 +393,12 @@ document.getElementById("login-form").onsubmit = function(e) {
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("user-bar").classList.remove("hidden");
       document.getElementById("welcome-text").textContent = "Logged in: " + user.u + " (" + user.role + ")";
+      closeCancelBox();
       setupRole(); renderAll(); return;
     }
   }
   msg("login-msg", "Invalid username or password.", true);
 };
-
 document.getElementById("register-form").onsubmit = function(e) {
   e.preventDefault();
   var name = document.getElementById("reg-fullname").value.trim();
@@ -373,49 +408,41 @@ document.getElementById("register-form").onsubmit = function(e) {
   if (p.length < 4) return msg("register-msg", "Password must be at least 4 characters.", true);
   if (!validPhone(phone)) return msg("register-msg", "Phone must be +91 followed by space and 10 digits.", true);
   for (var i = 0; i < db.users.length; i++) if (db.users[i].u === u) return msg("register-msg", "Username already exists.", true);
-
   var newId = String(1001 + db.patients.length);
   db.patients.push({ id: newId, name: name, age: document.getElementById("reg-age").value, gender: document.getElementById("reg-gender").value, phone: phone });
   db.users.push({ u: u, p: p, role: "Patient", id: newId });
   save(); e.target.reset();
   msg("register-msg", "Registered! Your Patient ID is " + newId, false);
 };
-
 document.getElementById("logout-btn").onclick = function() {
   user = null;
+  closeCancelBox();
   document.getElementById("dashboard-section").classList.add("hidden");
   document.getElementById("user-bar").classList.add("hidden");
   document.getElementById("auth-section").classList.remove("hidden");
 };
-
 function setupRole() {
   var r = user.role;
-  // Navigation tabs visibility
   document.getElementById("nav-patients").classList.toggle("hidden", r === "Patient");
-  document.getElementById("nav-billing").classList.toggle("hidden", r === "Doctor"); // Doctors do not handle billing
+  document.getElementById("nav-nurse-duty").classList.toggle("hidden", r !== "Nurse");
+  document.getElementById("nav-billing").classList.toggle("hidden", r !== "Admin" && r !== "Patient");
   document.getElementById("nav-admin").classList.toggle("hidden", r !== "Admin");
-
-  // Overview stats visibility: Patients see NO stats; Only Admin sees Revenue
   document.getElementById("clinic-stats-table").classList.toggle("hidden", r === "Patient");
   document.getElementById("stat-revenue-cell").classList.toggle("hidden", r !== "Admin");
-
-  // Action cards visibility
   document.getElementById("add-patient-card").classList.toggle("hidden", r === "Doctor" || r === "Patient");
   document.getElementById("add-doctor-card").classList.toggle("hidden", r !== "Admin");
   document.getElementById("doc-action-th").classList.toggle("hidden", r !== "Admin" && r !== "Doctor");
   document.getElementById("book-appt-card").classList.toggle("hidden", r === "Doctor");
   document.getElementById("appt-patient-wrapper").classList.toggle("hidden", r === "Patient");
-  document.getElementById("create-bill-card").classList.toggle("hidden", r !== "Admin" && r !== "Nurse");
-
+  document.getElementById("create-bill-card").classList.toggle("hidden", r !== "Admin");
   var info = {
-    Admin: "Welcome Admin | Full Control: Manage Doctors, Nurses, Patients, Appointments, and Clinic Revenue.",
-    Doctor: "Welcome " + user.u + " (Doctor ID: " + user.id + ") | Manage your own availability and complete your assigned appointments.",
-    Nurse: "Welcome " + user.u + " (Nurse ID: " + user.id + ") | Front-Desk Care: Register walk-in patients, schedule visits, and generate bills.",
-    Patient: "Welcome " + user.u + " (Patient ID: " + user.id + ") | View available doctors, book your appointments, and view your bills."
+    Admin: "Welcome Admin | Approve Leave & Cancellation Requests, Manage Doctors/Nurses, Generate Bills & View Revenue.",
+    Doctor: "Welcome " + user.u + " (Doctor ID: " + user.id + ") | Request leave from Admin and complete your assigned consultations.",
+    Nurse: "Welcome " + user.u + " (Nurse ID: " + user.id + ") | Mark shift attendance, request leave, register walk-in patients, and request appointment cancellations.",
+    Patient: "Welcome " + user.u + " (Patient ID: " + user.id + ") | Book appointments, request cancellations with reason, and pay your bills."
   };
   document.getElementById("role-summary").textContent = info[r];
 }
-
 function switchTab(id, btn) {
   var tabs = document.querySelectorAll(".tab-panel"), btns = document.querySelectorAll(".tab-btn");
   for (var i = 0; i < tabs.length; i++) tabs[i].classList.add("hidden");
@@ -423,7 +450,70 @@ function switchTab(id, btn) {
   document.getElementById(id).classList.remove("hidden");
   btn.classList.add("active");
 }
-
+function openCancelBox(idx) {
+  var ap = db.appointments[idx];
+  document.getElementById("cancel-appt-index").value = idx;
+  document.getElementById("cancel-req-label").textContent = "Requesting cancellation for Appt #" + ap.id + " (" + getName(db.patients, ap.patId) + " with " + getName(db.doctors, ap.docId) + ")";
+  document.getElementById("cancel-reason-input").value = "";
+  document.getElementById("cancel-request-box").classList.remove("hidden");
+}
+function closeCancelBox() {
+  document.getElementById("cancel-request-box").classList.add("hidden");
+}
+document.getElementById("cancel-request-form").onsubmit = function(e) {
+  e.preventDefault();
+  var idx = Number(document.getElementById("cancel-appt-index").value);
+  var reason = document.getElementById("cancel-reason-input").value.trim();
+  if (!reason) return;
+  db.appointments[idx].status = "Cancel Requested";
+  db.appointments[idx].reason = "[" + user.role + "] " + reason;
+  save();
+  closeCancelBox();
+  msg("appt-msg", "Cancellation request sent to Admin for approval.", false);
+  renderAll();
+};
+document.getElementById("doc-leave-form").onsubmit = function(e) {
+  e.preventDefault();
+  var reason = document.getElementById("doc-leave-reason").value.trim();
+  for (var i = 0; i < db.doctors.length; i++) {
+    if (db.doctors[i].id === user.id) {
+      db.doctors[i].status = "Leave Requested";
+      db.doctors[i].note = reason;
+      break;
+    }
+  }
+  save(); e.target.reset();
+  document.getElementById("doc-leave-box").classList.add("hidden");
+  msg("doctor-msg", "Leave request submitted to Admin.", false);
+  renderAll();
+}
+function markNurseAttendance(st) {
+  for (var i = 0; i < db.nurses.length; i++) {
+    if (db.nurses[i].id === user.id) {
+      db.nurses[i].status = st;
+      db.nurses[i].note = "Checked in today";
+      break;
+    }
+  }
+  save();
+  msg("nurse-duty-msg", "Attendance updated: " + st, false);
+  renderAll();
+}
+document.getElementById("nurse-leave-form").onsubmit = function(e) {
+  e.preventDefault();
+  var reason = document.getElementById("nurse-leave-reason").value.trim();
+  for (var i = 0; i < db.nurses.length; i++) {
+    if (db.nurses[i].id === user.id) {
+      db.nurses[i].status = "Leave Requested";
+      db.nurses[i].note = reason;
+      break;
+    }
+  }
+  save(); e.target.reset();
+  document.getElementById("nurse-leave-box").classList.add("hidden");
+  msg("nurse-duty-msg", "Leave request sent to Admin.", false);
+  renderAll();
+};
 function renderAll() {
   if (!user) return;
   var rev = 0;
@@ -433,7 +523,6 @@ function renderAll() {
   document.getElementById("stat-appointments").textContent = db.appointments.length;
   document.getElementById("stat-revenue").textContent = "Rs. " + rev;
 
-  // Patients table
   var q = document.getElementById("patient-search").value.toLowerCase();
   var pHtml = "", pOpt = "";
   for (var i = 0; i < db.patients.length; i++) {
@@ -444,44 +533,57 @@ function renderAll() {
   }
   document.getElementById("patients-tbody").innerHTML = pHtml;
   document.getElementById("appt-patient").innerHTML = pOpt;
-
-  // Doctors table: Admin can toggle any doctor; Doctor can ONLY toggle their own row
   var dHtml = "", dOpt = "";
   for (var j = 0; j < db.doctors.length; j++) {
     var dc = db.doctors[j];
     if (dc.status === "Available") dOpt += "<option value='" + dc.id + "'>" + dc.name + " (Rs. " + dc.fee + ")</option>";
     var actCell = "";
-    if (user.role === "Admin" || (user.role === "Doctor" && dc.id === user.id)) {
-      actCell = "<td><button class='btn-sm' onclick='toggleDoc(" + j + ")'>Toggle My Status</button></td>";
+    if (user.role === "Admin") {
+      if (dc.status === "Leave Requested") {
+        actCell = "<td><button class='btn-sm-red' onclick='setDocStatus(" + j + ", "On Leave")'>Approve Leave</button>" +
+                  "<button class='btn-sm' onclick='setDocStatus(" + j + ", "Available")'>Reject</button></td>";
+      } else {
+        actCell = "<td><button class='btn-sm' onclick='toggleDoc(" + j + ")'>Toggle Status</button></td>";
+      }
     } else if (user.role === "Doctor") {
-      actCell = "<td>-</td>";
+      if (dc.id === user.id && dc.status === "Available") {
+        actCell = "<td><button class='btn-sm' onclick='document.getElementById("doc-leave-box").classList.remove("hidden")'>Request Leave</button></td>";
+      } else {
+        actCell = "<td>-</td>";
+      }
     }
-    dHtml += "<tr><td>" + dc.id + "</td><td>" + dc.name + "</td><td>" + dc.spec + "</td><td>Rs. " + dc.fee + "</td><td>" + dc.sched + "</td><td>" + dc.status + "</td>" + actCell + "</tr>";
+    var noteStr = dc.note && dc.note !== "-" ? " (" + dc.note + ")" : "";
+    dHtml += "<tr><td>" + dc.id + "</td><td>" + dc.name + "</td><td>" + dc.spec + "</td><td>Rs. " + dc.fee + "</td><td>" + dc.sched + "</td><td><b>" + dc.status + "</b>" + noteStr + "</td>" + actCell + "</tr>";
   }
   document.getElementById("doctors-tbody").innerHTML = dHtml;
   document.getElementById("appt-doctor").innerHTML = dOpt;
-
-  // Appointments table: Doctor sees Complete button ONLY on their own appointments
   var aHtml = "", aOpt = "";
   for (var k = 0; k < db.appointments.length; k++) {
     var ap = db.appointments[k];
     if (ap.status !== "Cancelled") aOpt += "<option value='" + ap.id + "|" + ap.patId + "'>Appt #" + ap.id + " - " + getName(db.patients, ap.patId) + "</option>";
     if (user.role === "Patient" && ap.patId !== user.id) continue;
-
     var aBtn = "-";
     if (ap.status === "Scheduled") {
-      if (user.role === "Admin" || (user.role === "Doctor" && ap.docId === user.id)) {
-        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ")'>Complete</button>";
+      if (user.role === "Admin") {
+        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ", "Completed")'>Complete</button>" +
+               "<button class='btn-sm-red' onclick='setAppt(" + k + ", "Cancelled")'>Cancel</button>";
+      } else if (user.role === "Doctor" && ap.docId === user.id) {
+        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ", "Completed")'>Complete</button>";
       } else if (user.role === "Nurse" || user.role === "Patient") {
-        aBtn = "<button class='btn-sm' onclick='setAppt(" + k + ")'>Cancel</button>";
+        aBtn = "<button class='btn-sm-red' onclick='openCancelBox(" + k + ")'>Request Cancel</button>";
+      }
+    } else if (ap.status === "Cancel Requested") {
+      if (user.role === "Admin") {
+        aBtn = "<button class='btn-sm-red' onclick='setAppt(" + k + ", "Cancelled")'>Approve Cancel</button>" +
+               "<button class='btn-sm' onclick='setAppt(" + k + ", "Scheduled")'>Reject</button>";
+      } else {
+        aBtn = "Pending Admin Approval";
       }
     }
-    aHtml += "<tr><td>" + ap.id + "</td><td>" + getName(db.patients, ap.patId) + "</td><td>" + getName(db.doctors, ap.docId) + "</td><td>" + ap.date + "</td><td>" + ap.time + "</td><td>" + ap.status + "</td><td>" + aBtn + "</td></tr>";
+    aHtml += "<tr><td>" + ap.id + "</td><td>" + getName(db.patients, ap.patId) + "</td><td>" + getName(db.doctors, ap.docId) + "</td><td>" + ap.date + "</td><td>" + ap.time + "</td><td><b>" + ap.status + "</b></td><td>" + (ap.reason || "-") + "</td><td>" + aBtn + "</td></tr>";
   }
   document.getElementById("appointments-tbody").innerHTML = aHtml;
   document.getElementById("bill-appt").innerHTML = aOpt;
-
-  // Billing table: Patient sees only own bills; Doctor tab is hidden
   var bHtml = "";
   for (var m = 0; m < db.bills.length; m++) {
     var bl = db.bills[m];
@@ -490,24 +592,31 @@ function renderAll() {
     bHtml += "<tr><td>" + bl.id + "</td><td>" + bl.apptId + "</td><td>" + getName(db.patients, bl.patId) + "</td><td>Rs. " + bl.consult + "</td><td>Rs. " + bl.med + "</td><td><b>Rs. " + bl.total + "</b></td><td>" + bl.status + "</td><td>" + bBtn + "</td></tr>";
   }
   document.getElementById("bills-tbody").innerHTML = bHtml;
-
-  // Nurses & Users tables (Admin)
-  var nHtml = "";
+  var nHtml = "", rosterHtml = "";
   for (var nr = 0; nr < db.nurses.length; nr++) {
     var nu = db.nurses[nr];
-    nHtml += "<tr><td>" + nu.id + "</td><td>" + nu.name + "</td><td>" + nu.user + "</td><td>" + nu.shift + "</td><td>" + nu.status + "</td></tr>";
+    if (user.role === "Nurse" && nu.id === user.id) {
+      document.getElementById("nurse-my-status").textContent = "Logged in as " + nu.name + " | Shift: " + nu.shift + " | Current Status: " + nu.status;
+    }
+    var nAct = "-";
+    if (nu.status === "Leave Requested") {
+      nAct = "<button class='btn-sm-red' onclick='setNurseStatus(" + nr + ", "On Leave (Approved)")'>Approve Leave</button>" +
+             "<button class='btn-sm' onclick='setNurseStatus(" + nr + ", "Present (On Duty)")'>Reject</button>";
+    }
+    nHtml += "<tr><td>" + nu.id + "</td><td>" + nu.name + "</td><td>" + nu.user + "</td><td>" + nu.shift + "</td><td><b>" + nu.status + "</b> (" + (nu.note || "-") + ")</td><td>" + nAct + "</td></tr>";
+    rosterHtml += "<tr><td>" + nu.id + "</td><td>" + nu.name + "</td><td>" + nu.shift + "</td><td><b>" + nu.status + "</b> (" + (nu.note || "-") + ")</td></tr>";
   }
   document.getElementById("nurses-tbody").innerHTML = nHtml;
-
+  document.getElementById("nurse-roster-tbody").innerHTML = rosterHtml;
   var uHtml = "";
   for (var n = 0; n < db.users.length; n++) uHtml += "<tr><td>" + db.users[n].u + "</td><td>" + db.users[n].role + "</td><td>" + db.users[n].id + "</td></tr>";
   document.getElementById("users-tbody").innerHTML = uHtml;
 }
-
-function toggleDoc(i) { db.doctors[i].status = db.doctors[i].status === "Available" ? "On Leave" : "Available"; save(); renderAll(); }
-function setAppt(i) { db.appointments[i].status = (user.role === "Doctor" || user.role === "Admin") ? "Completed" : "Cancelled"; save(); renderAll(); }
+function toggleDoc(i) { db.doctors[i].status = db.doctors[i].status === "Available" ? "On Leave" : "Available"; db.doctors[i].note = "-"; save(); renderAll(); }
+function setDocStatus(i, st) { db.doctors[i].status = st; if (st === "Available") db.doctors[i].note = "Leave Rejected"; save(); renderAll(); }
+function setNurseStatus(i, st) { db.nurses[i].status = st; if (st.indexOf("Present") === 0) db.nurses[i].note = "Leave Rejected"; save(); renderAll(); }
+function setAppt(i, st) { db.appointments[i].status = st; if (st === "Scheduled") db.appointments[i].reason = "Rejected by Admin"; save(); renderAll(); }
 function payBill(i) { db.bills[i].status = "Paid"; save(); renderAll(); }
-
 document.getElementById("add-patient-form").onsubmit = function(e) {
   e.preventDefault();
   var phone = document.getElementById("pat-phone").value.trim();
@@ -516,14 +625,12 @@ document.getElementById("add-patient-form").onsubmit = function(e) {
   db.patients.push({ id: id, name: document.getElementById("pat-name").value.trim(), age: document.getElementById("pat-age").value, gender: document.getElementById("pat-gender").value, phone: phone });
   save(); e.target.reset(); msg("patient-msg", "Patient added! ID: " + id, false); renderAll();
 };
-
 document.getElementById("add-doctor-form").onsubmit = function(e) {
   e.preventDefault();
   var id = String(101 + db.doctors.length);
-  db.doctors.push({ id: id, name: document.getElementById("doc-name").value.trim(), spec: document.getElementById("doc-spec").value.trim(), fee: document.getElementById("doc-fee").value, sched: document.getElementById("doc-schedule").value.trim(), status: "Available" });
+  db.doctors.push({ id: id, name: document.getElementById("doc-name").value.trim(), spec: document.getElementById("doc-spec").value.trim(), fee: document.getElementById("doc-fee").value, sched: document.getElementById("doc-schedule").value.trim(), status: "Available", note: "-" });
   save(); e.target.reset(); msg("doctor-msg", "Doctor added! ID: " + id, false); renderAll();
 };
-
 document.getElementById("add-nurse-form").onsubmit = function(e) {
   e.preventDefault();
   var name = document.getElementById("nurse-name").value.trim();
@@ -533,19 +640,17 @@ document.getElementById("add-nurse-form").onsubmit = function(e) {
   if (p.length < 4) return msg("nurse-msg", "Password must be at least 4 characters.", true);
   for (var i = 0; i < db.users.length; i++) if (db.users[i].u === u) return msg("nurse-msg", "Username already exists.", true);
   var id = String(201 + db.nurses.length);
-  db.nurses.push({ id: id, name: name, user: u, shift: shift, status: "On Duty" });
+  db.nurses.push({ id: id, name: name, user: u, shift: shift, status: "Present (On Duty)", note: "-" });
   db.users.push({ u: u, p: p, role: "Nurse", id: id });
   save(); e.target.reset(); msg("nurse-msg", "Nurse added! ID: " + id, false); renderAll();
 };
-
 document.getElementById("book-appt-form").onsubmit = function(e) {
   e.preventDefault();
   var patId = user.role === "Patient" ? user.id : document.getElementById("appt-patient").value;
   var id = String(5001 + db.appointments.length);
-  db.appointments.push({ id: id, patId: patId, docId: document.getElementById("appt-doctor").value, date: document.getElementById("appt-date").value, time: document.getElementById("appt-time").value, status: "Scheduled" });
+  db.appointments.push({ id: id, patId: patId, docId: document.getElementById("appt-doctor").value, date: document.getElementById("appt-date").value, time: document.getElementById("appt-time").value, status: "Scheduled", reason: "-" });
   save(); msg("appt-msg", "Booked! Appointment ID: " + id, false); renderAll();
 };
-
 document.getElementById("create-bill-form").onsubmit = function(e) {
   e.preventDefault();
   var parts = document.getElementById("bill-appt").value.split("|");
@@ -554,9 +659,8 @@ document.getElementById("create-bill-form").onsubmit = function(e) {
   db.bills.push({ id: id, apptId: parts[0], patId: parts[1], consult: c, med: m, total: c + m, status: "Unpaid" });
   save(); msg("bill-msg", "Bill #" + id + " created (Rs. " + (c + m) + ")", false); renderAll();
 };
-
 document.getElementById("reset-demo-btn").onclick = function() {
-  db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); msg("reset-msg", "Demo records reset.", false); renderAll();
+  db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); closeCancelBox(); msg("reset-msg", "Demo records reset.", false); renderAll();
 };
 </script>
 </body>
