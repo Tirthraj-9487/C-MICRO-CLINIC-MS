@@ -47,39 +47,6 @@
     .search-input { width: 240px; margin-bottom: 8px; }
     .hidden { display: none; }
     .footer { text-align: center; font-size: 12px; color: #556657; padding: 14px; border-top: 1px solid #cfd8cb; background-color: #ffffff; margin-top: 20px; }
-
-
-    /* Dark mode theme */
-    body.dark-mode { background-color: #18231d; color: #e8eee8; }
-    body.dark-mode .top-header,
-    body.dark-mode .card,
-    body.dark-mode .footer { background-color: #24332a; color: #e8eee8; border-color: #465b4b; }
-    body.dark-mode .header-table h1,
-    body.dark-mode .card h2,
-    body.dark-mode .card h3,
-    body.dark-mode label,
-    body.dark-mode .user-cell,
-    body.dark-mode .stat-table strong { color: #d5e6d5; }
-    body.dark-mode .subtitle,
-    body.dark-mode .muted,
-    body.dark-mode .stat-label { color: #bdcdbf; }
-    body.dark-mode input,
-    body.dark-mode select,
-    body.dark-mode textarea { background-color: #304238; color: #f1f5f1; border-color: #607665; }
-    body.dark-mode input::placeholder,
-    body.dark-mode textarea::placeholder { color: #bdc9bf; }
-    body.dark-mode .btn-outline,
-    body.dark-mode .tab-btn { background-color: #35483b; color: #e8eee8; border-color: #607665; }
-    body.dark-mode .tab-btn.active { background-color: #4f7658; color: #ffffff; }
-    body.dark-mode table.data-table th,
-    body.dark-mode table.data-table td,
-    body.dark-mode .stat-table td { background-color: #2b3b31; color: #e8eee8; border-color: #506455; }
-    body.dark-mode .notice-box,
-    body.dark-mode .demo-box { background-color: #2b3b31; color: #e8eee8; border-color: #506455; }
-    body.dark-mode .request-box { background-color: #403a2b; color: #f2ead8; border-color: #8b7547; }
-    body.dark-mode .card h2 { border-bottom-color: #506455; }
-    body.dark-mode .footer { border-top-color: #465b4b; }
-    #theme-toggle { padding: 7px 12px; border-radius: 5px; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -95,9 +62,6 @@
         <td id="user-bar" class="user-cell hidden">
           <span id="welcome-text"></span>
           <button id="logout-btn" class="btn-outline">Logout</button>
-        </td>
-        <td class="user-cell" style="width: 1%; white-space: nowrap;">
-          <button type="button" id="theme-toggle" class="btn-outline" onclick="toggleTheme()">🌙 Dark Mode</button>
         </td>
       </tr>
     </table>
@@ -523,7 +487,7 @@ function setupRole() {
     Patient: "Welcome " + user.u + " (Patient ID: " + user.id + ") | Book appointments, request cancellations with reason, and pay your bills."
   };
   document.getElementById("role-summary").textContent = info[r];
-}
+  }
 
 function switchTab(id, btn) {
   var tabs = document.querySelectorAll(".tab-panel"), btns = document.querySelectorAll(".tab-btn");
@@ -761,33 +725,6 @@ document.getElementById("create-bill-form").onsubmit = function(e) {
 document.getElementById("reset-demo-btn").onclick = function() {
   db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); closeCancelBox(); msg("reset-msg", "Demo records reset.", false); renderAll();
 };
-
-
-// Remember the selected theme and apply it when the page opens.
-function applyTheme(isDark) {
-  document.body.classList.toggle("dark-mode", isDark);
-  var themeButton = document.getElementById("theme-toggle");
-  if (themeButton) {
-    themeButton.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
-  }
-}
-
-function toggleTheme() {
-  var isDark = !document.body.classList.contains("dark-mode");
-  applyTheme(isDark);
-  try {
-    localStorage.setItem("sageleaf-theme", isDark ? "dark" : "light");
-  } catch (error) {
-    // Theme switching still works if browser storage is unavailable.
-  }
-}
-
-try {
-  applyTheme(localStorage.getItem("sageleaf-theme") === "dark");
-} catch (error) {
-  applyTheme(false);
-}
-
 </script>
 </body>
 </html>
