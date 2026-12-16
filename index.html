@@ -48,28 +48,38 @@
     .hidden { display: none; }
     .footer { text-align: center; font-size: 12px; color: #556657; padding: 14px; border-top: 1px solid #cfd8cb; background-color: #ffffff; margin-top: 20px; }
 
-    /* Theme toggle: presentation-only overrides; existing application logic is unchanged. */
-    body.dark-mode { background-color:#18231d; color:#e8eee8; }
-    body.dark-mode .top-header, body.dark-mode .footer { background-color:#202e26; border-color:#405347; color:#d5e0d6; }
-    body.dark-mode .header-table h1, body.dark-mode .card h2 { color:#a8c9a8; }
-    body.dark-mode .subtitle, body.dark-mode .user-cell, body.dark-mode .muted, body.dark-mode .footer { color:#c0cec2; }
-    body.dark-mode .card { background-color:#24342b; border-color:#405347; color:#e8eee8; }
-    body.dark-mode .card h3, body.dark-mode label { color:#d5e3d6; }
-    body.dark-mode input, body.dark-mode select { background-color:#18251e; color:#edf3ed; border-color:#617767; }
-    body.dark-mode input::placeholder { color:#aab9ac; }
-    body.dark-mode .tab-btn, body.dark-mode .btn-outline { background-color:#304438; color:#e8eee8; border-color:#617767; }
-    body.dark-mode .tab-btn.active, body.dark-mode .btn { background-color:#527b5b; color:#fff; border-color:#719477; }
-    body.dark-mode .btn:hover { background-color:#426849; }
-    body.dark-mode table.data-table th, body.dark-mode table.data-table td, body.dark-mode .stat-table td { background-color:#24342b; color:#e8eee8; border-color:#405347; }
-    body.dark-mode table.data-table th { background-color:#304438; }
-    body.dark-mode .stat-label { color:#c0cec2; }
-    body.dark-mode .stat-table strong { color:#e8eee8; }
-    body.dark-mode .notice-box { background-color:#304438; border-color:#719477; color:#e8eee8; }
-    body.dark-mode .request-box { background-color:#3a3425; border-color:#9c8450; color:#f1ead8; }
-    body.dark-mode .demo-box { background-color:#26372d; border-color:#405347; color:#e8eee8; }
-    body.dark-mode .card h2 { border-bottom-color:#405347; }
-    body.dark-mode .msg.ok { color:#a8d6ad; }
-    body.dark-mode .msg.error { color:#ffaaa0; }
+
+    /* Dark mode theme */
+    body.dark-mode { background-color: #18231d; color: #e8eee8; }
+    body.dark-mode .top-header,
+    body.dark-mode .card,
+    body.dark-mode .footer { background-color: #24332a; color: #e8eee8; border-color: #465b4b; }
+    body.dark-mode .header-table h1,
+    body.dark-mode .card h2,
+    body.dark-mode .card h3,
+    body.dark-mode label,
+    body.dark-mode .user-cell,
+    body.dark-mode .stat-table strong { color: #d5e6d5; }
+    body.dark-mode .subtitle,
+    body.dark-mode .muted,
+    body.dark-mode .stat-label { color: #bdcdbf; }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea { background-color: #304238; color: #f1f5f1; border-color: #607665; }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder { color: #bdc9bf; }
+    body.dark-mode .btn-outline,
+    body.dark-mode .tab-btn { background-color: #35483b; color: #e8eee8; border-color: #607665; }
+    body.dark-mode .tab-btn.active { background-color: #4f7658; color: #ffffff; }
+    body.dark-mode table.data-table th,
+    body.dark-mode table.data-table td,
+    body.dark-mode .stat-table td { background-color: #2b3b31; color: #e8eee8; border-color: #506455; }
+    body.dark-mode .notice-box,
+    body.dark-mode .demo-box { background-color: #2b3b31; color: #e8eee8; border-color: #506455; }
+    body.dark-mode .request-box { background-color: #403a2b; color: #f2ead8; border-color: #8b7547; }
+    body.dark-mode .card h2 { border-bottom-color: #506455; }
+    body.dark-mode .footer { border-top-color: #465b4b; }
+    #theme-toggle { padding: 7px 12px; border-radius: 5px; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -81,11 +91,13 @@
         <td>
           <h1>Sageleaf Clinic</h1>
           <p class="subtitle">Integrated Healthcare &amp; Patient Management Portal</p>
-          <button type="button" id="themeToggle" class="btn-outline" aria-label="Switch to dark mode">🌙 Dark Mode</button>
         </td>
         <td id="user-bar" class="user-cell hidden">
           <span id="welcome-text"></span>
           <button id="logout-btn" class="btn-outline">Logout</button>
+        </td>
+        <td class="user-cell" style="width: 1%; white-space: nowrap;">
+          <button type="button" id="theme-toggle" class="btn-outline" onclick="toggleTheme()">🌙 Dark Mode</button>
         </td>
       </tr>
     </table>
@@ -355,4 +367,10 @@
               <td><label>Shift / Duty</label><input type="text" id="nurse-shift" required placeholder="Morning 08:00-16:00"></td>
             </tr>
           </table>
-          <button type="submit" class="btn">Add Nurse</but
+          <button type="submit" class="btn">Add Nurse</button>
+        </form>
+        <p id="nurse-msg" class="msg"></p>
+
+        <h3>Nurse Attendance &amp; Leave Requests</h3>
+        <table class="data-table">
+          <thead><tr><th>Nurse ID</t
